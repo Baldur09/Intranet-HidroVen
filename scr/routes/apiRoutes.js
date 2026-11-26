@@ -6,34 +6,47 @@ const bcrypt = require('bcrypt');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
+const {
+    CLAVE_POR_DEFECTO,
+    validarCedulaVE,
+    validarTelefonoVE,
+    validarPasswordSegura,
+    validarCorreoOpcional
+} = require('../utils/validators');
 
 router.post('/actualizar-clave-inicial', async (req, res) => {
     const { userId, nuevaPassword, confirmarPassword } = req.body;
 
-    if (!nuevaPassword || nuevaPassword.length < 8) {
-        return res.json({ success: false, message: 'La nueva contraseña debe tener al menos 8 caracteres.' });
+    if (!userId) {
+        return res.status(400).json({ success: false, message: 'Usuario no identificado para el cambio de clave.' });
     }
 
     if (nuevaPassword !== confirmarPassword) {
-        return res.json({ success: false, message: 'Las contraseñas no coinciden.' });
+        return res.status(400).json({ success: false, message: 'Las contraseñas no coinciden.' });
     }
 
-    if (nuevaPassword === '%hidrolara123%') {
-        return res.json({ success: false, message: 'No puedes seguir usando la contraseña por defecto.' });
+    const validacionPass = validarPasswordSegura(nuevaPassword, { permitirPorDefecto: false });
+    if (!validacionPass.ok) {
+        return res.status(400).json({ success: false, message: validacionPass.message });
     }
 
     try {
-        const hashedPassword = await bcrypt.hash(nuevaPassword, 10);
+        const hashedPassword = await bcrypt.hash(validacionPass.value, 10);
         const query = `UPDATE usuario SET password = ?, cambiar_password = 0 WHERE Id = ?`;
 
         conexion.query(query, [hashedPassword, userId], (err) => {
             if (err) {
-                return res.json({ success: false, message: 'Error al actualizar la contraseña.' });
+                console.error('Error al actualizar clave inicial:', err);
+                return res.status(500).json({ success: false, message: 'Error al actualizar la contraseña.' });
             }
-            res.json({ success: true, message: 'Contraseña actualizada con éxito. Por favor, inicie sesión nuevamente.' });
+            return res.json({
+                success: true,
+                message: 'Contraseña actualizada con éxito. Por favor, inicie sesión nuevamente.'
+            });
         });
     } catch (error) {
-        res.json({ success: false, message: 'Error interno del servidor.' });
+        console.error('Error interno en actualizar-clave-inicial:', error);
+        return res.status(500).json({ success: false, message: 'Error interno del servidor.' });
     }
 });
 
@@ -87,44 +100,97 @@ router.get('/roles', verificarSesion, (req, res) => {
 router.post('/usuarios', verificarSesion, esAdmin, async (req, res) => {
     const { nombres, apellidos, cedula, correo, telefono, id_gerencia, id_rol, password } = req.body;
 
-    if (!nombres || !apellidos || !cedula || !correo || !telefono || !id_gerencia || !id_rol || !password) {
-        return res.status(400).json({ success: false, message: 'Faltan campos obligatorios' });
+    const nombresLimpios = String(nombres || '').trim();
+    const apellidosLimpios = String(apellidos || '').trim();
+
+    if (!nombresLimpios) {
+        return res.status(400).json({ success: false, message: 'El campo de nombres es obligatorio.' });
+    }
+    if (!apellidosLimpios) {
+        return res.status(400).json({ success: false, message: 'El campo de apellidos es obligatorio.' });
     }
 
-    try {
-        const saltRounds = 10;
-        const hashedPassword = await bcrypt.hash(password, saltRounds);
-        const cambiarPasswordVal = (password === '%hidrolara123%') ? 1 : 0;
+    const validacionCedula = validarCedulaVE(cedula);
+    if (!validacionCedula.ok) {
+        return res.status(400).json({ success: false, message: validacionCedula.message });
+    }
 
-        const queryUsuario = `
-            INSERT INTO usuario (cedula, correo, password, estado, cambiar_password) 
-            VALUES (?, ?, ?, 'Activo', ?)
-        `;
+    const validacionCorreo = validarCorreoOpcional(correo);
+    if (!validacionCorreo.ok) {
+        return res.status(400).json({ success: false, message: validacionCorreo.message });
+    }
 
-        conexion.query(queryUsuario, [cedula, correo, hashedPassword, cambiarPasswordVal], (err, resultadoUsuario) => {
-            if (err) {
-                console.error('Error al insertar en usuario:', err);
-                return res.status(500).json({ success: false, message: 'Error al registrar credenciales' });
-            }
+    const validacionTelefono = validarTelefonoVE(telefono);
+    if (!validacionTelefono.ok) {
+        return res.status(400).json({ success: false, message: validacionTelefono.message });
+    }
 
-            const id_usuario = resultadoUsuario.insertId;
-            const queryInfo = `
-                INSERT INTO info_usuario (id_usuario, nombres, apellidos, telefono, id_gerencia, id_rol) 
-                VALUES (?, ?, ?, ?, ?, ?)
+    if (!id_gerencia || Number.isNaN(Number(id_gerencia))) {
+        return res.status(400).json({ success: false, message: 'Debe seleccionar una gerencia válida.' });
+    }
+
+    if (!id_rol || Number.isNaN(Number(id_rol))) {
+        return res.status(400).json({ success: false, message: 'Debe seleccionar un rol válido.' });
+    }
+
+    const esClavePorDefecto = password === CLAVE_POR_DEFECTO;
+    const validacionPass = validarPasswordSegura(password, { permitirPorDefecto: true });
+    if (!validacionPass.ok) {
+        return res.status(400).json({ success: false, message: validacionPass.message });
+    }
+
+    const cedulaLimpia = validacionCedula.value;
+    const correoLimpio = validacionCorreo.value;
+    const telefonoLimpio = validacionTelefono.value;
+
+    conexion.query('SELECT Id FROM usuario WHERE cedula = ? LIMIT 1', [cedulaLimpia], async (errDup, rowsDup) => {
+        if (errDup) {
+            console.error('Error al verificar cédula duplicada:', errDup);
+            return res.status(500).json({ success: false, message: 'Error interno al verificar la cédula.' });
+        }
+
+        if (rowsDup.length > 0) {
+            return res.status(400).json({ success: false, message: 'Ya existe un usuario registrado con esa cédula.' });
+        }
+
+        try {
+            const hashedPassword = await bcrypt.hash(validacionPass.value, 10);
+            const cambiarPasswordVal = esClavePorDefecto ? 1 : 0;
+
+            const queryUsuario = `
+                INSERT INTO usuario (cedula, correo, password, estado, cambiar_password) 
+                VALUES (?, ?, ?, 'Activo', ?)
             `;
 
-            conexion.query(queryInfo, [id_usuario, nombres, apellidos, telefono, id_gerencia, id_rol], (errInfo) => {
-                if (errInfo) {
-                    console.error('Error al insertar en info_usuario:', errInfo);
-                    return res.status(500).json({ success: false, message: 'Error al registrar datos personales' });
+            conexion.query(queryUsuario, [cedulaLimpia, correoLimpio, hashedPassword, cambiarPasswordVal], (err, resultadoUsuario) => {
+                if (err) {
+                    console.error('Error al insertar en usuario:', err);
+                    return res.status(500).json({ success: false, message: 'Error al registrar credenciales' });
                 }
-                res.json({ success: true, message: 'Usuario creado exitosamente.' });
+
+                const id_usuario = resultadoUsuario.insertId;
+                const queryInfo = `
+                    INSERT INTO info_usuario (id_usuario, nombres, apellidos, telefono, id_gerencia, id_rol) 
+                    VALUES (?, ?, ?, ?, ?, ?)
+                `;
+
+                conexion.query(
+                    queryInfo,
+                    [id_usuario, nombresLimpios, apellidosLimpios, telefonoLimpio, Number(id_gerencia), Number(id_rol)],
+                    (errInfo) => {
+                        if (errInfo) {
+                            console.error('Error al insertar en info_usuario:', errInfo);
+                            return res.status(500).json({ success: false, message: 'Error al registrar datos personales' });
+                        }
+                        return res.json({ success: true, message: 'Usuario creado exitosamente.' });
+                    }
+                );
             });
-        });
-    } catch (error) {
-        console.error('Error en el servidor:', error);
-        res.status(500).json({ success: false, message: 'Error interno del servidor' });
-    }
+        } catch (error) {
+            console.error('Error en el servidor:', error);
+            return res.status(500).json({ success: false, message: 'Error interno del servidor' });
+        }
+    });
 });
 
 // 4. ACTUALIZAR USUARIO (PUT)
@@ -132,60 +198,121 @@ router.put('/usuarios/:id', verificarSesion, esAdmin, async (req, res) => {
     const { id } = req.params;
     const { nombres, apellidos, cedula, correo, telefono, id_gerencia, id_rol, estado, password } = req.body;
 
-    try {
-        let queryUsuario;
-        let paramsUsuario;
+    const nombresLimpios = String(nombres || '').trim();
+    const apellidosLimpios = String(apellidos || '').trim();
 
-        if (password && password.trim() !== '') {
-            if (password.length < 8) {
-                return res.status(400).json({
-                    success: false,
-                    message: 'La nueva contraseña debe tener al menos 8 caracteres.'
-                });
-            }
+    if (!nombresLimpios) {
+        return res.status(400).json({ success: false, message: 'El campo de nombres es obligatorio.' });
+    }
+    if (!apellidosLimpios) {
+        return res.status(400).json({ success: false, message: 'El campo de apellidos es obligatorio.' });
+    }
 
-            const hashedPassword = await bcrypt.hash(password, 10);
-            const cambiarPasswordVal = (password === '%hidrolara123%') ? 1 : 0;
+    const validacionCedula = validarCedulaVE(cedula);
+    if (!validacionCedula.ok) {
+        return res.status(400).json({ success: false, message: validacionCedula.message });
+    }
 
-            queryUsuario = `
-                UPDATE usuario 
-                SET cedula = ?, correo = ?, estado = ?, password = ?, cambiar_password = ? 
-                WHERE Id = ?
-            `;
-            paramsUsuario = [cedula, correo, estado, hashedPassword, cambiarPasswordVal, id];
-        } else {
-            queryUsuario = `
-                UPDATE usuario 
-                SET cedula = ?, correo = ?, estado = ? 
-                WHERE Id = ?
-            `;
-            paramsUsuario = [cedula, correo, estado, id];
+    const validacionCorreo = validarCorreoOpcional(correo);
+    if (!validacionCorreo.ok) {
+        return res.status(400).json({ success: false, message: validacionCorreo.message });
+    }
+
+    const validacionTelefono = validarTelefonoVE(telefono);
+    if (!validacionTelefono.ok) {
+        return res.status(400).json({ success: false, message: validacionTelefono.message });
+    }
+
+    if (!id_gerencia || Number.isNaN(Number(id_gerencia))) {
+        return res.status(400).json({ success: false, message: 'Debe seleccionar una gerencia válida.' });
+    }
+
+    if (!id_rol || Number.isNaN(Number(id_rol))) {
+        return res.status(400).json({ success: false, message: 'Debe seleccionar un rol válido.' });
+    }
+
+    const estadoValido = estado === 'Inactivo' ? 'Inactivo' : (estado === 'Activo' ? 'Activo' : null);
+    if (!estadoValido) {
+        return res.status(400).json({ success: false, message: 'El estado de la cuenta no es válido.' });
+    }
+
+    const cedulaLimpia = validacionCedula.value;
+    const correoLimpio = validacionCorreo.value;
+    const telefonoLimpio = validacionTelefono.value;
+
+    let validacionPass = null;
+    let esClavePorDefecto = false;
+
+    if (password !== undefined && password !== null && String(password).trim() !== '') {
+        esClavePorDefecto = password === CLAVE_POR_DEFECTO;
+        validacionPass = validarPasswordSegura(password, { permitirPorDefecto: true });
+        if (!validacionPass.ok) {
+            return res.status(400).json({ success: false, message: validacionPass.message });
+        }
+    }
+
+    conexion.query('SELECT Id FROM usuario WHERE cedula = ? AND Id != ? LIMIT 1', [cedulaLimpia, id], async (errDup, rowsDup) => {
+        if (errDup) {
+            console.error('Error al verificar cédula duplicada en edición:', errDup);
+            return res.status(500).json({ success: false, message: 'Error interno al verificar la cédula.' });
         }
 
-        conexion.query(queryUsuario, paramsUsuario, (err) => {
-            if (err) {
-                console.error('Error al actualizar usuario:', err);
-                return res.status(500).json({ success: false, message: 'Error al actualizar credenciales' });
+        if (rowsDup.length > 0) {
+            return res.status(400).json({ success: false, message: 'Esa cédula ya pertenece a otro usuario registrado.' });
+        }
+
+        try {
+            let queryUsuario;
+            let paramsUsuario;
+
+            if (validacionPass && validacionPass.ok) {
+                const hashedPassword = await bcrypt.hash(validacionPass.value, 10);
+                const cambiarPasswordVal = esClavePorDefecto ? 1 : 0;
+
+                queryUsuario = `
+                    UPDATE usuario 
+                    SET cedula = ?, correo = ?, estado = ?, password = ?, cambiar_password = ? 
+                    WHERE Id = ?
+                `;
+                paramsUsuario = [cedulaLimpia, correoLimpio, estadoValido, hashedPassword, cambiarPasswordVal, id];
+            } else {
+                queryUsuario = `
+                    UPDATE usuario 
+                    SET cedula = ?, correo = ?, estado = ? 
+                    WHERE Id = ?
+                `;
+                paramsUsuario = [cedulaLimpia, correoLimpio, estadoValido, id];
             }
 
-            const queryInfo = `
-                UPDATE info_usuario 
-                SET nombres = ?, apellidos = ?, telefono = ?, id_gerencia = ?, id_rol = ? 
-                WHERE id_usuario = ?
-            `;
-
-            conexion.query(queryInfo, [nombres, apellidos, telefono, id_gerencia, id_rol, id], (errInfo) => {
-                if (errInfo) {
-                    console.error('Error al actualizar info_usuario:', errInfo);
-                    return res.status(500).json({ success: false, message: 'Error al actualizar información personal' });
+            conexion.query(queryUsuario, paramsUsuario, (err) => {
+                if (err) {
+                    console.error('Error al actualizar usuario:', err);
+                    return res.status(500).json({ success: false, message: 'Error al actualizar credenciales' });
                 }
-                res.json({ success: true, message: 'Usuario actualizado correctamente.' });
+
+                const queryInfo = `
+                    UPDATE info_usuario 
+                    SET nombres = ?, apellidos = ?, telefono = ?, id_gerencia = ?, id_rol = ? 
+                    WHERE id_usuario = ?
+                `;
+
+                conexion.query(
+                    queryInfo,
+                    [nombresLimpios, apellidosLimpios, telefonoLimpio, Number(id_gerencia), Number(id_rol), id],
+                    (errInfo) => {
+                        if (errInfo) {
+                            console.error('Error al actualizar info_usuario:', errInfo);
+                            return res.status(500).json({ success: false, message: 'Error al actualizar información personal' });
+                        }
+                        return res.json({ success: true, message: 'Usuario actualizado correctamente.' });
+                    }
+                );
             });
-        });
-    } catch (error) {
-        console.error('Error interno al actualizar usuario:', error);
-        res.status(500).json({ success: false, message: 'Error interno del servidor.' });
-    }
+        } catch (error) {
+            console.error('Error interno al actualizar usuario:', error);
+            return res.status(500).json({ success: false, message: 'Error interno del servidor.' });
+        }
+    });
 });
 
 // 5. DESACTIVAR / BAJA LÓGICA (PATCH)
@@ -236,8 +363,9 @@ router.put('/perfil/password', verificarSesion, (req, res) => {
         return res.status(400).json({ success: false, message: 'Todos los campos son obligatorios.' });
     }
 
-    if (nuevaPassword.length < 8) {
-        return res.status(400).json({ success: false, message: 'La nueva contraseña debe tener al menos 8 caracteres.' });
+    const validacionPass = validarPasswordSegura(nuevaPassword, { permitirPorDefecto: false });
+    if (!validacionPass.ok) {
+        return res.status(400).json({ success: false, message: validacionPass.message });
     }
 
     const queryBuscar = `SELECT password FROM usuario WHERE Id = ?`;
@@ -254,8 +382,8 @@ router.put('/perfil/password', verificarSesion, (req, res) => {
                 return res.status(401).json({ success: false, message: 'La contraseña actual es incorrecta.' });
             }
 
-            const nuevoHash = await bcrypt.hash(nuevaPassword, 10);
-            const queryActualizar = `UPDATE usuario SET password = ? WHERE Id = ?`;
+            const nuevoHash = await bcrypt.hash(validacionPass.value, 10);
+            const queryActualizar = `UPDATE usuario SET password = ?, cambiar_password = 0 WHERE Id = ?`;
 
             conexion.query(queryActualizar, [nuevoHash, userId], (errUpdate) => {
                 if (errUpdate) {
@@ -347,6 +475,15 @@ function resolverLogo(url, logoIngresado, archivoSubido) {
     }
 }
 
+function formatearUrlDestino(urlCruda) {
+    const limpia = String(urlCruda || '').trim();
+    if (/^https?:\/\//i.test(limpia)) {
+        return limpia;
+    }
+    const esIpOLocal = /^(localhost|\d{1,3}(\.\d{1,3}){3})(:|\/|$)/i.test(limpia);
+    return `${esIpOLocal ? 'http' : 'https'}://${limpia}`;
+}
+
 // 8. OBTENER PANTALLAS (GET)
 router.get('/pantallas', verificarSesion, (req, res) => {
     const query = `SELECT Id, nombre, slug, estado FROM pantallas ORDER BY Id ASC`;
@@ -406,7 +543,7 @@ router.post('/enlaces', verificarSesion, esAdmin, uploadLogo.single('logoArchivo
     if (!titulo || !url || !id_subdivision) {
         return res.status(400).json({ success: false, message: 'Título, URL y subdivisión son obligatorios.' });
     }
-    const urlFormateada = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
+    const urlFormateada = formatearUrlDestino(url);
     const logoFinal = resolverLogo(urlFormateada, logo, req.file);
 
     const query = `INSERT INTO enlaces (titulo, url, logo, estado, id_subdivision) VALUES (?, ?, ?, 'Activo', ?)`;
@@ -423,7 +560,7 @@ router.put('/enlaces/:id', verificarSesion, esAdmin, uploadLogo.single('logoArch
     if (!titulo || !url || !id_subdivision) {
         return res.status(400).json({ success: false, message: 'Todos los campos obligatorios deben completarse.' });
     }
-    const urlFormateada = /^https?:\/\//i.test(url.trim()) ? url.trim() : `https://${url.trim()}`;
+    const urlFormateada = formatearUrlDestino(url);
 
     let logoFinal;
     if (req.file) {

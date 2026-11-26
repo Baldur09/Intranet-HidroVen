@@ -10,6 +10,27 @@
     return soloNumeros.replace(/\d{1,3}(?=(\d{3})+(?!\d))/g, '$&.');
   }
 
+  function mostrarErrorModal(boxId, textId, mensaje) {
+    const box = document.getElementById(boxId);
+    const texto = document.getElementById(textId);
+    if (box && texto) {
+      texto.textContent = mensaje;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function ocultarErrorModal(boxId, textId) {
+    const box = document.getElementById(boxId);
+    const texto = document.getElementById(textId);
+    if (box && texto) {
+      texto.textContent = '';
+      box.classList.add('hidden');
+      box.classList.remove('flex');
+    }
+  }
+
   const toast = document.getElementById('toast-notificacion');
   const toastMensaje = document.getElementById('toast-mensaje');
   const toastIcono = document.getElementById('toast-icono');
@@ -45,7 +66,7 @@
       }
       if (data.success) {
         usuariosDB = data.usuarios;
-        aplicarFiltros(); 
+        aplicarFiltros();
         actualizarKPIs(usuariosDB);
       }
     } catch (error) {
@@ -58,7 +79,7 @@
     try {
       const respuesta = await fetch('/api/gerencias');
       const data = await respuesta.json();
-      
+
       if (!respuesta.ok || !data.success) {
         throw new Error(data.message || 'No se pudieron cargar las gerencias.');
       }
@@ -90,7 +111,7 @@
     try {
       const respuesta = await fetch('/api/roles');
       const data = await respuesta.json();
-      
+
       if (!respuesta.ok || !data.success) {
         throw new Error(data.message || 'No se pudieron cargar los roles.');
       }
@@ -121,7 +142,7 @@
   cargarRoles();
   cargarUsuariosBD();
   cargarGerencias();
-  
+
   function actualizarKPIs(lista) {
     const totalUsuarios = document.getElementById('kpi-total-usuarios');
     const inactivos = document.getElementById('kpi-inactivos');
@@ -169,9 +190,10 @@
       const iniciales = (u.nombres.charAt(0) + (u.apellidos ? u.apellidos.charAt(0) : '')).toUpperCase();
       const esActivo = u.estado === 'Activo';
       const cedulaFormateada = formatearCedula(u.cedula);
+      const correoMostrar = u.correo ? u.correo : 'Sin correo registrado';
 
       return `
-        <tr class="hover:bg-surface-container-low/50 transition-colors group ${!esActivo ? 'opacity-85' : ''}" data-cedula="${u.cedula}" data-correo="${u.correo}" data-estado="${u.estado}" data-gerencia="${u.gerencia}" data-id="${u.id}" data-nombre="${nombreCompleto}" data-rol="${u.rol}">
+        <tr class="hover:bg-surface-container-low/50 transition-colors group ${!esActivo ? 'opacity-85' : ''}" data-cedula="${u.cedula}" data-correo="${u.correo || ''}" data-estado="${u.estado}" data-gerencia="${u.gerencia}" data-id="${u.id}" data-nombre="${nombreCompleto}" data-rol="${u.rol}">
           <td class="py-4 px-4">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-primary-fixed text-primary font-headline-sm text-headline-sm flex items-center justify-center font-bold flex-shrink-0">
@@ -179,7 +201,7 @@
               </div>
               <div class="min-w-0">
                 <span class="font-label-lg text-label-lg text-on-surface block truncate usuario-nombre">${nombreCompleto}</span>
-                <span class="text-body-sm font-body-sm text-outline block truncate usuario-correo">${u.correo}</span>
+                <span class="text-body-sm font-body-sm text-outline block truncate usuario-correo">${correoMostrar}</span>
               </div>
             </div>
           </td>
@@ -251,6 +273,7 @@
 
   function abrirModalCrear() {
     if (modalCrear) {
+      ocultarErrorModal('error-modal-crear', 'texto-error-modal-crear');
       modalCrear.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
       if (inputPassword) {
@@ -265,6 +288,7 @@
 
   function cerrarModalCrear() {
     if (modalCrear) {
+      ocultarErrorModal('error-modal-crear', 'texto-error-modal-crear');
       modalCrear.classList.add('hidden');
       document.body.style.overflow = '';
       if (formCrear) formCrear.reset();
@@ -312,18 +336,40 @@
   if (formCrear) {
     formCrear.addEventListener('submit', async (e) => {
       e.preventDefault();
+      ocultarErrorModal('error-modal-crear', 'texto-error-modal-crear');
+
       const nombres = document.getElementById('input-nombres').value.trim();
       const apellidos = document.getElementById('input-apellidos').value.trim();
       const cedulaInput = document.getElementById('input-cedula').value.trim().replace(/\D/g, '');
-      const usuarioCorreo = document.getElementById('input-correo').value.trim();
-      const correo = usuarioCorreo.includes('@') ? usuarioCorreo : `${usuarioCorreo}@gmail.com`;
+      const correoInput = document.getElementById('input-correo').value.trim();
+      const correo = correoInput === '' ? null : correoInput;
       const telefono = document.getElementById('input-telefono').value.trim();
       const id_gerencia = document.getElementById('select-gerencia').value;
       const id_rol = document.getElementById('select-rol').value;
       const password = inputPassword.value;
 
-      if (!nombres || !apellidos || !cedulaInput || !correo || !telefono || !id_gerencia || !id_rol || !password) {
-        alert('Por favor complete los campos obligatorios del formulario.');
+      if (!nombres || !apellidos) {
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar nombres y apellidos del usuario.');
+        return;
+      }
+
+      if (!cedulaInput) {
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar el número de cédula.');
+        return;
+      }
+
+      if (!telefono) {
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar el número de teléfono.');
+        return;
+      }
+
+      if (!id_gerencia || !id_rol) {
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe seleccionar una gerencia y un rol.');
+        return;
+      }
+
+      if (!password) {
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar una contraseña.');
         return;
       }
 
@@ -347,14 +393,20 @@
         const resultado = await respuesta.json();
 
         if (!respuesta.ok || !resultado.success) {
-          throw new Error(resultado.message || 'Error al registrar usuario.');
+          mostrarErrorModal(
+            'error-modal-crear',
+            'texto-error-modal-crear',
+            resultado.message || 'Error al registrar usuario.'
+          );
+          return;
         }
+
         cerrarModalCrear();
         mostrarToast('Usuario registrado exitosamente en la base de datos');
         cargarUsuariosBD();
       } catch (error) {
         console.error('Error al registrar usuario:', error);
-        alert(error.message || 'No se pudo conectar con el servidor.');
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'No se pudo conectar con el servidor.');
       }
     });
   }
@@ -371,6 +423,7 @@
 
   function abrirModalEditar() {
     if (modalEditar) {
+      ocultarErrorModal('error-modal-editar', 'texto-error-modal-editar');
       modalEditar.classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -378,6 +431,7 @@
 
   function cerrarModalEditar() {
     if (modalEditar) {
+      ocultarErrorModal('error-modal-editar', 'texto-error-modal-editar');
       modalEditar.classList.add('hidden');
       document.body.style.overflow = '';
       const formEditar = document.getElementById('form-editar-usuario');
@@ -429,7 +483,7 @@
   function limpiarFormularioEditar() {
     const userIdInput = document.getElementById('editar-user-id');
     if (userIdInput) userIdInput.value = '';
-    
+
     const campos = ['editar-nombres', 'editar-apellidos', 'editar-cedula', 'editar-correo', 'editar-telefono', 'editar-gerencia', 'editar-rol', 'editar-buscar-usuario', 'editar-password-temp'];
     campos.forEach(id => {
       const el = document.getElementById(id);
@@ -442,7 +496,7 @@
     if (iconoTogglePasswordEditar) {
       iconoTogglePasswordEditar.textContent = 'visibility';
     }
-    
+
     const radioActivo = document.querySelector('input[name="editar-estado-radio"][value="Activo"]');
     if (radioActivo) radioActivo.checked = true;
 
@@ -464,7 +518,7 @@
         const fila = btnEditar.closest('tr');
         const userId = fila.dataset.id;
         const usuarioEncontrado = usuariosDB.find(u => u.id == userId);
-        
+
         if (usuarioEncontrado) {
           poblarFormularioEditar(usuarioEncontrado);
         } else {
@@ -481,9 +535,7 @@
     document.getElementById('editar-nombres').value = usuario.nombres || '';
     document.getElementById('editar-apellidos').value = usuario.apellidos || '';
     document.getElementById('editar-cedula').value = String(usuario.cedula || '').replace(/\D/g, '');
-    
-    const correoLimpio = (usuario.correo || '').replace(/@gmail\.com$/i, '');
-    document.getElementById('editar-correo').value = correoLimpio;
+    document.getElementById('editar-correo').value = usuario.correo || '';
 
     const telefonoInput = document.getElementById('editar-telefono');
     if (telefonoInput) telefonoInput.value = usuario.telefono || '';
@@ -499,7 +551,7 @@
     if (document.getElementById('editar-gerencia')) {
       document.getElementById('editar-gerencia').value = usuario.id_gerencia || '';
     }
-    
+
     if (document.getElementById('editar-rol')) {
       document.getElementById('editar-rol').value = usuario.id_rol || '';
     }
@@ -526,7 +578,7 @@
         return;
       }
 
-      const filtrados = usuariosDB.filter(u => 
+      const filtrados = usuariosDB.filter(u =>
         (`${u.nombres} ${u.apellidos}`).toLowerCase().includes(query) ||
         String(u.cedula).includes(query) ||
         (u.correo && u.correo.toLowerCase().includes(query))
@@ -572,26 +624,36 @@
   if (formEditar) {
     formEditar.addEventListener('submit', async (e) => {
       e.preventDefault();
+      ocultarErrorModal('error-modal-editar', 'texto-error-modal-editar');
+
       const userId = document.getElementById('editar-user-id').value;
-      
+
       if (!userId) {
-        alert('Por favor busque y seleccione un usuario utilizando la barra de búsqueda superior dentro del modal.');
+        mostrarErrorModal(
+          'error-modal-editar',
+          'texto-error-modal-editar',
+          'Busque y seleccione un usuario utilizando la barra de búsqueda superior dentro del modal.'
+        );
         return;
       }
 
       const nombres = document.getElementById('editar-nombres').value.trim();
       const apellidos = document.getElementById('editar-apellidos').value.trim();
       const cedulaInput = document.getElementById('editar-cedula').value.trim().replace(/\D/g, '');
-      const usuarioCorreo = document.getElementById('editar-correo').value.trim();
-      const correo = usuarioCorreo.includes('@') ? usuarioCorreo : `${usuarioCorreo}@gmail.com`;
+      const correoInput = document.getElementById('editar-correo').value.trim();
+      const correo = correoInput === '' ? null : correoInput;
       const telefono = document.getElementById('editar-telefono').value.trim();
       const id_gerencia = document.getElementById('editar-gerencia').value;
       const id_rol = document.getElementById('editar-rol').value;
       const passwordIngresada = inputPasswordEditar ? inputPasswordEditar.value.trim() : '';
       const estado = document.querySelector('input[name="editar-estado-radio"]:checked').value;
 
-      if (!nombres || !apellidos || !cedulaInput || !correo || !telefono || !id_gerencia || !id_rol) {
-        alert('Por favor complete todos los campos obligatorios para actualizar.');
+      if (!nombres || !apellidos || !cedulaInput || !telefono || !id_gerencia || !id_rol) {
+        mostrarErrorModal(
+          'error-modal-editar',
+          'texto-error-modal-editar',
+          'Por favor complete todos los campos obligatorios para actualizar.'
+        );
         return;
       }
 
@@ -619,17 +681,22 @@
         const resultado = await respuesta.json();
 
         if (!respuesta.ok || !resultado.success) {
-          throw new Error(resultado.message || 'Error al actualizar usuario.');
+          mostrarErrorModal(
+            'error-modal-editar',
+            'texto-error-modal-editar',
+            resultado.message || 'Error al actualizar usuario.'
+          );
+          return;
         }
 
         modalEditar.classList.add('hidden');
         document.body.style.overflow = '';
-        
+
         mostrarToast('Usuario actualizado correctamente');
         cargarUsuariosBD();
       } catch (error) {
         console.error('Error al actualizar usuario:', error);
-        alert(error.message || 'No se pudo conectar con el servidor.');
+        mostrarErrorModal('error-modal-editar', 'texto-error-modal-editar', 'No se pudo conectar con el servidor.');
       }
     });
   }
@@ -658,14 +725,14 @@
     if (elNombre) elNombre.textContent = `${usuario.nombres} ${usuario.apellidos}`;
     if (elCedula) elCedula.textContent = formatearCedula(usuario.cedula);
     if (elGerencia) elGerencia.textContent = usuario.gerencia || 'Sin Gerencia';
-    if (elCorreo) elCorreo.textContent = usuario.correo || '';
-    
+    if (elCorreo) elCorreo.textContent = usuario.correo || 'Sin correo registrado';
+
     if (inputBuscadorBaja) inputBuscadorBaja.value = `${usuario.nombres} ${usuario.apellidos}`;
   }
 
   function abrirModalBaja(usuario) {
     if (!modalDesactivar) return;
-    
+
     if (usuario) {
       poblarTarjetaBaja(usuario);
     } else {
@@ -710,7 +777,7 @@
         return;
       }
 
-      const filtrados = usuariosDB.filter(u => 
+      const filtrados = usuariosDB.filter(u =>
         (`${u.nombres} ${u.apellidos}`).toLowerCase().includes(query) ||
         String(u.cedula).includes(query) ||
         (u.correo && u.correo.toLowerCase().includes(query))
@@ -827,7 +894,7 @@
       const coincideBusqueda = !q || nombreCompleto.includes(q) || cedulaStr.includes(q) || correoStr.includes(q);
       const coincideGerencia = gerencia === 'todas' || gerenciaStr.includes(gerencia.toLowerCase());
       const coincideRol = rol === 'todos' || rolStr.includes(rol.toLowerCase());
-      
+
       let coincideEstado = false;
       if (estado === 'todos') {
         if (u.estado === 'Activo') {
@@ -849,7 +916,7 @@
   if (selectGerencia) selectGerencia.addEventListener('change', () => { paginaActual = 1; aplicarFiltros(); });
   if (selectRol) selectRol.addEventListener('change', () => { paginaActual = 1; aplicarFiltros(); });
   if (selectEstado) selectEstado.addEventListener('change', () => { paginaActual = 1; aplicarFiltros(); });
-  
+
   if (selectLimitePag) {
     selectLimitePag.addEventListener('change', (e) => {
       registrosPorPagina = Number(e.target.value);

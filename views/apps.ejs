@@ -1,489 +1,526 @@
 <!DOCTYPE html>
-<html class="h-auto min-h-screen" lang="es">
-<%- include('partials/head', { titulo: 'Aplicaciones | Portal Intranet' }) %>
+<html lang="es">
+  <!-- Head reutilizable de la intranet -->
+  <%- include('partials/head', { titulo: (typeof pantalla !== 'undefined' && pantalla && pantalla.nombre) ? pantalla.nombre + ' | Portal Intranet' : 'Aplicaciones | Portal Intranet' }) %>
 
 <body class="bg-background text-on-surface antialiased font-body-md flex flex-col min-h-screen">
-
-  <!-- Encabezado Unificado Superior -->
+  <!-- Encabezado principal -->
   <%- include('partials/header') %>
 
-  <!-- Contenido Principal -->
-  <main class="w-full flex-1 py-8 pt-20">
-    <div class="max-w-[1280px] w-full mx-auto px-4 lg:px-8 space-y-8">
-      
-      <!-- Migas de Pan (Breadcrumb) -->
-      <nav class="flex items-center gap-2 text-sm text-on-surface-variant">
-        <span class="hover:text-primary transition-colors cursor-pointer" onclick="window.location.href='/'">Inicio</span>
-        <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
-        <span class="text-primary font-semibold">Aplicaciones</span>
+  <main class="w-full pt-20 bg-background min-h-screen flex-1">
+    <div class="flex flex-col w-full">
+      <div class="max-w-[1280px] w-full mx-auto px-margin-mobile lg:px-margin space-y-space-xl pb-space-xl">
+
+      <!-- 1. Breadcrumbs -->
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+        <a class="hover:text-primary transition-colors flex items-center gap-1" href="/inicio">
+          <span class="material-symbols-outlined text-[16px]" translate="no">domain</span>
+          <span>Portal Intranet</span>
+        </a>
+        <span class="material-symbols-outlined text-[14px] text-outline" translate="no">chevron_right</span>
+        <span class="text-primary font-semibold"><%= (typeof pantalla !== 'undefined' && pantalla && pantalla.nombre) ? pantalla.nombre : 'Aplicaciones' %></span>
       </nav>
 
-      <!-- Banner de Título & Filtros -->
-      <div class="bg-surface-container-lowest rounded-2xl p-6 sm:p-8 lg:p-10 border border-surface-container shadow-sm space-y-6">
-        <div class="max-w-3xl space-y-2">
-          <h1 class="font-display-hero text-3xl sm:text-4xl text-on-surface font-extrabold tracking-tight">Aplicaciones</h1>
-          <p class="font-body-lg text-base sm:text-lg text-on-surface-variant leading-relaxed">
-            Plataformas internas, módulos de autoservicio y herramientas operativas diseñadas para el personal técnico y administrativo del sector hídrico.
-          </p>
-        </div>
+      <!-- 2. Encabezado Corporativo Compacto y Sutil + Buscador -->
+      <section class="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary px-5 py-4 sm:px-6 sm:py-5 shadow-sm">
+        <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
 
-        <!-- Filtros de Categorías -->
-        <div class="flex items-center gap-2.5 overflow-x-auto pb-1 pt-2">
-          <button class="filter-btn px-5 py-2 rounded-full bg-[#0284c7] text-white font-semibold text-sm shadow-sm transition-all whitespace-nowrap cursor-pointer" data-filter="all">Todas</button>
-          <button class="filter-btn px-5 py-2 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-medium text-sm transition-all whitespace-nowrap cursor-pointer" data-filter="administracion">Administración</button>
-          <button class="filter-btn px-5 py-2 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-medium text-sm transition-all whitespace-nowrap cursor-pointer" data-filter="trabajadores">Trabajadores</button>
-          <button class="filter-btn px-5 py-2 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-medium text-sm transition-all whitespace-nowrap cursor-pointer" data-filter="tecnologia">Tecnología</button>
-        </div>
-      </div>
-
-      <!-- SECCIÓN 1: ADMINISTRACIÓN -->
-      <section class="category-section space-y-4 pt-4" id="sec-administracion">
-        <div class="flex items-center justify-between border-b border-surface-container pb-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
-              <span class="material-symbols-outlined text-[24px]">account_balance</span>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center flex-shrink-0">
+              <span class="material-symbols-outlined text-[24px] text-white" translate="no">apps</span>
             </div>
             <div>
-              <h2 class="font-headline-md text-xl sm:text-2xl font-bold text-on-surface">Administración</h2>
-              <p class="text-xs sm:text-sm text-on-surface-variant">Sistemas de gestión corporativa, nómina y compras institucionales</p>
+              <div class="flex items-center gap-2">
+                <h1 class="font-headline-md text-[22px] sm:text-[24px] text-white font-bold leading-tight">
+                  <%= (typeof pantalla !== 'undefined' && pantalla && pantalla.nombre) ? pantalla.nombre : 'Aplicaciones' %>
+                </h1>
+                <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-white font-label-caps text-[9px] tracking-wider uppercase">
+                  Sistemas Internos
+                </span>
+              </div>
+              <p class="font-body-sm text-body-sm text-white/85 mt-0.5">
+                Acceso directo a sistemas principales fijos y aplicaciones registradas por subdivisión.
+              </p>
             </div>
           </div>
+
+          <!-- Buscador rápido -->
+          <div class="relative w-full md:w-72 flex-shrink-0">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/75 text-[18px] pointer-events-none" translate="no">search</span>
+            <input
+              id="buscador-portal"
+              type="text"
+              placeholder="Buscar aplicación o módulo..."
+              class="w-full h-10 pl-9 pr-3.5 bg-white/15 backdrop-blur-sm border border-white/25 rounded-lg text-body-sm text-white placeholder:text-white/75 focus:outline-none focus:bg-white focus:text-on-surface focus:placeholder:text-outline transition-all"
+            />
+          </div>
         </div>
+      </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Tarjeta 1: SIA -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200" id="card-sia">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#006194] flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">hub</span>
+      <%
+        const listaSubs = (typeof subdivisiones !== 'undefined' && Array.isArray(subdivisiones)) ? subdivisiones : [];
+        const buscarSub = (clave) => listaSubs.find(s => (s.nombre || '').toLowerCase().includes(clave));
+        const subAdmin = buscarSub('admin');
+        const subTrab = buscarSub('trabaj');
+        const subTec = buscarSub('tecnol');
+        const idsConocidos = new Set([subAdmin?.id, subTrab?.id, subTec?.id].filter(Boolean));
+        const subsAdicionales = listaSubs.filter(s => !idsConocidos.has(s.id) && s.enlaces && s.enlaces.length > 0);
+        const totalAdmin = 2 + ((subAdmin && subAdmin.enlaces) ? subAdmin.enlaces.length : 0);
+        const totalTrab = (subTrab && subTrab.enlaces) ? subTrab.enlaces.length : 0;
+        const totalTec = (subTec && subTec.enlaces) ? subTec.enlaces.length : 0;
+      %>
+
+      <div id="contenedor-subdivisiones" class="space-y-8">
+
+        <!-- SUBDIVISIÓN 1: ADMINISTRACIÓN (Estáticos SIA / SISCOM + Dinámicos desde BD) -->
+        <section class="bloque-subdivision space-y-4" id="sec-administracion">
+          <div class="flex items-center justify-between pb-2.5 border-b border-outline-variant/40">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-primary-fixed/70 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" translate="no">account_balance</span>
               </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">SIA - Sistema Integrado Administrativo</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Gestión presupuestaria, patrimonial y órdenes de compra.</p>
-              </div>
+              <h2 class="font-headline-sm text-[18px] text-on-surface font-bold">Administración</h2>
             </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/30 text-tertiary font-label-caps text-label-caps">
+              <%= totalAdmin %> <%= totalAdmin === 1 ? 'aplicación' : 'aplicaciones' %>
+            </span>
+          </div>
 
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <div class="relative inline-block">
-                <button type="button" id="btn-toggle-sia" onclick="toggleSiaMenu(event)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] text-sm font-semibold transition-colors cursor-pointer shadow-sm">
-                  <span>Ingresar al SIA</span>
-                  <span class="material-symbols-outlined text-[16px] transition-transform duration-200" id="sia-caret-icon">arrow_drop_down</span>
-                </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
 
-                <!-- Menú Flotante / Popover SIA (Centrado respecto al botón) -->
-                <div id="sia-dropdown-menu" class="hidden absolute left-1/2 -translate-x-1/2 top-full mt-2 z-50 w-64 bg-white rounded-xl shadow-2xl border border-surface-container overflow-hidden transition-all">
-                  <div class="p-3 bg-surface-container-low/70 border-b border-surface-container flex items-center justify-between">
-                    <div>
-                      <div class="font-headline-sm text-sm font-bold text-[#006194]">Módulos SIA</div>
-                      <div class="text-[11px] text-tertiary">Seleccione el departamento</div>
-                    </div>
-                    <span class="material-symbols-outlined text-[#006194] text-[20px]">hub</span>
-                  </div>
+            <!-- TARJETA ESTÁTICA 1: SIA -->
+            <div
+              role="button"
+              tabindex="0"
+              id="card-sia"
+              data-titulo="sia sistema integrado administrativo almacen bancos bienes compras contabilidad ingresos nomina pagos presupuesto"
+              onclick="toggleSiaMenu(event)"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSiaMenu(event);}"
+              class="tarjeta-enlace group relative bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5 cursor-pointer select-none"
+            >
+              <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300 rounded-t-xl"></div>
 
-                  <div class="p-1.5 max-h-72 overflow-y-auto space-y-0.5">
-                    <button type="button" onclick="selectSiaModule('Dpto de Almacen')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">inventory_2</span><span>Dpto de Almacen</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Bancos')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">account_balance</span><span>Bancos</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Dpto. de Bienes')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">domain</span><span>Dpto. de Bienes</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Dpto. de Compras')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">shopping_bag</span><span>Dpto. de Compras</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Contabilidad')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">calculate</span><span>Contabilidad</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Ingresos')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">trending_up</span><span>Ingresos</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Nomina')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">payments</span><span>Nomina</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Pagos')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">credit_score</span><span>Pagos</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                    <button type="button" onclick="selectSiaModule('Dpto. de Presupuesto')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer group/item">
-                      <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-slate-700 group-hover/item:text-[#0284c7]">pie_chart</span><span>Dpto. de Presupuesto</span></span>
-                      <span class="material-symbols-outlined text-[16px] text-outline opacity-0 group-hover/item:opacity-100 transition-opacity">chevron_right</span>
-                    </button>
-                  </div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-1.5 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
+                  <img
+                    src="/images/logos/Logo_sia.gif"
+                    alt="Logo SIA"
+                    loading="lazy"
+                    class="w-full h-full object-contain block group-hover:scale-105 transition-transform"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <span class="material-symbols-outlined text-primary text-[26px] hidden items-center justify-center w-full h-full" translate="no">hub</span>
+                </div>
 
-                  <div class="p-2 bg-surface-container-low text-center border-t border-surface-container">
-                    <span class="text-[11px] text-tertiary">Autenticación SSO HidroVen</span>
-                  </div>
+                <span id="btn-toggle-sia" class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
+                  <span class="material-symbols-outlined text-[16px] transition-transform duration-200" id="sia-caret-icon" translate="no">expand_more</span>
+                </span>
+              </div>
+
+              <div class="space-y-0.5 min-w-0">
+                <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                  SIA - Sistema Integrado Administrativo
+                </h3>
+                <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
+                  192.168.253.12/sia
+                </p>
+              </div>
+
+              <!-- Menú Desplegable de Módulos SIA -->
+              <div id="sia-dropdown-menu" onclick="event.stopPropagation()" class="hidden absolute right-3 top-full mt-1.5 z-50 w-64 bg-white rounded-xl shadow-2xl border border-surface-container overflow-hidden">
+                <div class="px-3 py-2 bg-surface-container-low/70 border-b border-surface-container flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#006194]">Módulos SIA</span>
+                  <span class="material-symbols-outlined text-[#006194] text-[16px]" translate="no">hub</span>
+                </div>
+                <div class="p-1.5 max-h-72 overflow-y-auto space-y-0.5">
+                  <button type="button" onclick="selectSiaModule('Dpto de Almacen')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">inventory_2</span><span>Dpto de Almacen</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Bancos')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">account_balance</span><span>Bancos</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Dpto. de Bienes')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">domain</span><span>Dpto. de Bienes</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Dpto. de Compras')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">shopping_bag</span><span>Dpto. de Compras</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Contabilidad')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">calculate</span><span>Contabilidad</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Ingresos')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">trending_up</span><span>Ingresos</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Nomina')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">payments</span><span>Nomina</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Pagos')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">credit_score</span><span>Pagos</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
+                  <button type="button" onclick="selectSiaModule('Dpto. de Presupuesto')" class="w-full flex items-center justify-between px-3 py-2 text-left text-sm font-semibold text-slate-700 hover:text-[#0284c7] hover:bg-sky-50 rounded-lg transition-colors cursor-pointer">
+                    <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]" translate="no">pie_chart</span><span>Dpto. de Presupuesto</span></span>
+                    <span class="material-symbols-outlined text-[15px] text-outline" translate="no">north_east</span>
+                  </button>
                 </div>
               </div>
             </div>
+
+            <!-- TARJETA ESTÁTICA 2: SISCOM -->
+            <a
+              href="http://192.168.253.25/siscom/"
+              target="_blank"
+              rel="noopener noreferrer"
+              id="card-siscom"
+              data-titulo="siscom"
+              class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
+            >
+              <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-1.5 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
+                  <img
+                    src="/images/logo_hidroven_nuevo.png"
+                    alt="Logo SISCOM"
+                    loading="lazy"
+                    class="w-full h-full object-contain block group-hover:scale-105 transition-transform"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <span class="material-symbols-outlined text-primary text-[26px] hidden items-center justify-center w-full h-full" translate="no">description</span>
+                </div>
+
+                <span class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
+                  <span class="material-symbols-outlined text-[15px]" translate="no">north_east</span>
+                </span>
+              </div>
+
+              <div class="space-y-0.5 min-w-0">
+                <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                  SISCOM
+                </h3>
+                <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
+                  192.168.253.25/siscom
+                </p>
+              </div>
+            </a>
+
+            <!-- ENLACES DINÁMICOS DE ADMINISTRACIÓN (BD) -->
+            <% if (subAdmin && subAdmin.enlaces) { %>
+              <% subAdmin.enlaces.forEach(enlace => {
+                   let destinoLimpio = enlace.url;
+                   try {
+                     const u = new URL(enlace.url);
+                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                   } catch (e) {}
+              %>
+                <a
+                  href="<%= enlace.url %>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-titulo="<%= enlace.titulo.toLowerCase() %>"
+                  class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
+                >
+                  <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-2 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
+                      <img
+                        src="<%= enlace.logo %>"
+                        alt="<%= enlace.titulo %>"
+                        loading="lazy"
+                        class="w-full h-full object-contain block group-hover:scale-105 transition-transform"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <span class="material-symbols-outlined text-primary text-[24px] hidden items-center justify-center w-full h-full" translate="no">dns</span>
+                    </div>
+
+                    <span class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
+                      <span class="material-symbols-outlined text-[15px]" translate="no">north_east</span>
+                    </span>
+                  </div>
+
+                  <div class="space-y-0.5 min-w-0">
+                    <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                      <%= enlace.titulo %>
+                    </h3>
+                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
+                      <%= destinoLimpio %>
+                    </p>
+                  </div>
+                </a>
+              <% }) %>
+            <% } %>
+
+          </div>
+        </section>
+
+        <!-- SUBDIVISIÓN 2: TRABAJADORES (Dinámica desde BD) -->
+        <section class="bloque-subdivision space-y-4" id="sec-trabajadores">
+          <div class="flex items-center justify-between pb-2.5 border-b border-outline-variant/40">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-primary-fixed/70 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" translate="no">badge</span>
+              </div>
+              <h2 class="font-headline-sm text-[18px] text-on-surface font-bold">Trabajadores</h2>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/30 text-tertiary font-label-caps text-label-caps">
+              <%= totalTrab %> <%= totalTrab === 1 ? 'aplicación' : 'aplicaciones' %>
+            </span>
           </div>
 
-          <!-- Tarjeta 2 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">account_balance_wallet</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <% if (subTrab && subTrab.enlaces && subTrab.enlaces.length > 0) { %>
+              <% subTrab.enlaces.forEach(enlace => {
+                   let destinoLimpio = enlace.url;
+                   try {
+                     const u = new URL(enlace.url);
+                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                   } catch (e) {}
+              %>
+                <a
+                  href="<%= enlace.url %>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-titulo="<%= enlace.titulo.toLowerCase() %>"
+                  class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
+                >
+                  <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-2 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
+                      <img
+                        src="<%= enlace.logo %>"
+                        alt="<%= enlace.titulo %>"
+                        loading="lazy"
+                        class="w-full h-full object-contain block group-hover:scale-105 transition-transform"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <span class="material-symbols-outlined text-primary text-[24px] hidden items-center justify-center w-full h-full" translate="no">badge</span>
+                    </div>
+
+                    <span class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
+                      <span class="material-symbols-outlined text-[15px]" translate="no">north_east</span>
+                    </span>
+                  </div>
+
+                  <div class="space-y-0.5 min-w-0">
+                    <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                      <%= enlace.titulo %>
+                    </h3>
+                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
+                      <%= destinoLimpio %>
+                    </p>
+                  </div>
+                </a>
+              <% }) %>
+            <% } else { %>
+              <p class="text-sm text-outline col-span-full">Sin enlaces registrados aún en Trabajadores.</p>
+            <% } %>
+          </div>
+        </section>
+
+        <!-- SUBDIVISIÓN 3: TECNOLOGÍA (Dinámica desde BD) -->
+        <section class="bloque-subdivision space-y-4" id="sec-tecnologia">
+          <div class="flex items-center justify-between pb-2.5 border-b border-outline-variant/40">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-primary-fixed/70 text-primary flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" translate="no">terminal</span>
               </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Nómina Banco Provincial</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Dispersión de salarios masivos a contratistas y personal.</p>
-              </div>
+              <h2 class="font-headline-sm text-[18px] text-on-surface font-bold">Tecnología</h2>
             </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Acceder</span>
-                <span class="material-symbols-outlined text-[16px]">open_in_new</span>
-              </a>
-            </div>
+            <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/30 text-tertiary font-label-caps text-label-caps">
+              <%= totalTec %> <%= totalTec === 1 ? 'aplicación' : 'aplicaciones' %>
+            </span>
           </div>
 
-          <!-- Tarjeta 3 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">shopping_cart</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">E-Compras Corporativas</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Licitaciones públicas y compras directas de insumos.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Portal de Compras</span>
-                <span class="material-symbols-outlined text-[16px]">launch</span>
-              </a>
-            </div>
-          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <% if (subTec && subTec.enlaces && subTec.enlaces.length > 0) { %>
+              <% subTec.enlaces.forEach(enlace => {
+                   let destinoLimpio = enlace.url;
+                   try {
+                     const u = new URL(enlace.url);
+                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                   } catch (e) {}
+              %>
+                <a
+                  href="<%= enlace.url %>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-titulo="<%= enlace.titulo.toLowerCase() %>"
+                  class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
+                >
+                  <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
 
-          <!-- Tarjeta 4 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">point_of_sale</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Facturación y Cobranzas</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Módulo de facturación institucional de servicios hídricos.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Acceder</span>
-                <span class="material-symbols-outlined text-[16px]">trending_up</span>
-              </a>
-            </div>
-          </div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-2 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
+                      <img
+                        src="<%= enlace.logo %>"
+                        alt="<%= enlace.titulo %>"
+                        loading="lazy"
+                        class="w-full h-full object-contain block group-hover:scale-105 transition-transform"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <span class="material-symbols-outlined text-primary text-[24px] hidden items-center justify-center w-full h-full" translate="no">terminal</span>
+                    </div>
 
-          <!-- Tarjeta 5 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">wallet</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Caja Chica y Viáticos</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Rendición digital de gastos operativos de campo.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] text-sm font-semibold transition-colors shadow-sm" href="#">
-                <span>Solicitar</span>
-                <span class="material-symbols-outlined text-[16px]">send</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+                    <span class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
+                      <span class="material-symbols-outlined text-[15px]" translate="no">north_east</span>
+                    </span>
+                  </div>
 
-      <!-- SECCIÓN 2: TRABAJADORES -->
-      <section class="category-section space-y-4 pt-4" id="sec-trabajadores">
-        <div class="flex items-center justify-between border-b border-surface-container pb-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-sky-50 text-[#006194] flex items-center justify-center">
-              <span class="material-symbols-outlined text-[24px]">badge</span>
-            </div>
-            <div>
-              <h2 class="font-headline-md text-xl sm:text-2xl font-bold text-on-surface">Trabajadores</h2>
-              <p class="text-xs sm:text-sm text-on-surface-variant">Autoservicio, recibos de pago, gestiones de talento humano y solicitudes</p>
-            </div>
+                  <div class="space-y-0.5 min-w-0">
+                    <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                      <%= enlace.titulo %>
+                    </h3>
+                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
+                      <%= destinoLimpio %>
+                    </p>
+                  </div>
+                </a>
+              <% }) %>
+            <% } else { %>
+              <p class="text-sm text-outline col-span-full">Sin enlaces registrados aún en Tecnología.</p>
+            <% } %>
           </div>
-        </div>
+        </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Tarjeta 1: Recibo de Pago -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#006194] flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">receipt_long</span>
+        <!-- OTRAS SUBDIVISIONES ACTIVAS EN BD -->
+        <% subsAdicionales.forEach(sub => { %>
+          <section class="bloque-subdivision space-y-4">
+            <div class="flex items-center justify-between pb-2.5 border-b border-outline-variant/40">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-primary-fixed/70 text-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[18px]" translate="no">folder_special</span>
+                </div>
+                <h2 class="font-headline-sm text-[18px] text-on-surface font-bold"><%= sub.nombre %></h2>
               </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Recibo de Pago</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Consulta y descarga tus comprobantes quincenales de nómina.</p>
-              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-surface-container-low border border-outline-variant/30 text-tertiary font-label-caps text-label-caps">
+                <%= sub.enlaces.length %> <%= sub.enlaces.length === 1 ? 'aplicación' : 'aplicaciones' %>
+              </span>
             </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] text-sm font-semibold transition-colors shadow-sm" href="#">
-                <span>Descargar Recibo</span>
-                <span class="material-symbols-outlined text-[16px]">download</span>
-              </a>
-            </div>
-          </div>
 
-          <!-- Tarjeta 2: Consulta de Cuentas por NIA -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">account_box</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Consulta de Cuentas por NIA</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Verificación de número de identificación administrativa y cuentas bancarias.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Consultar NIA</span>
-                <span class="material-symbols-outlined text-[16px]">search</span>
-              </a>
-            </div>
-          </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              <% sub.enlaces.forEach(enlace => {
+                   let destinoLimpio = enlace.url;
+                   try {
+                     const u = new URL(enlace.url);
+                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                   } catch (e) {}
+              %>
+                <a
+                  href="<%= enlace.url %>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-titulo="<%= enlace.titulo.toLowerCase() %>"
+                  class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
+                >
+                  <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
 
-          <!-- Tarjeta 3: Comprobante de Retención ARC -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">request_quote</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Comprobante de Retención ARC</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Planilla oficial de ingresos percibidos y retenciones de ISLR anuales.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Obtener ARC</span>
-                <span class="material-symbols-outlined text-[16px]">description</span>
-              </a>
-            </div>
-          </div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-2 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
+                      <img
+                        src="<%= enlace.logo %>"
+                        alt="<%= enlace.titulo %>"
+                        loading="lazy"
+                        class="w-full h-full object-contain block group-hover:scale-105 transition-transform"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                      />
+                      <span class="material-symbols-outlined text-primary text-[24px] hidden items-center justify-center w-full h-full" translate="no">apps</span>
+                    </div>
 
-          <!-- Tarjeta 4: Evaluación de Desempeño -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">fact_check</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Evaluación de Desempeño</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Plataforma semestral para valoración de metas individuales y de gerencia.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Completar Evaluación</span>
-                <span class="material-symbols-outlined text-[16px]">edit_document</span>
-              </a>
-            </div>
-          </div>
+                    <span class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
+                      <span class="material-symbols-outlined text-[15px]" translate="no">north_east</span>
+                    </span>
+                  </div>
 
-          <!-- Tarjeta 5: Permisos y Vacaciones -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">event_available</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Permisos y Vacaciones</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Solicitud formal de reposos, permisos y períodos vacacionales.</p>
-              </div>
+                  <div class="space-y-0.5 min-w-0">
+                    <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                      <%= enlace.titulo %>
+                    </h3>
+                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
+                      <%= destinoLimpio %>
+                    </p>
+                  </div>
+                </a>
+              <% }) %>
             </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] text-sm font-semibold transition-colors shadow-sm" href="#">
-                <span>Gestionar Solicitud</span>
-                <span class="material-symbols-outlined text-[16px]">send</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        <% }) %>
 
-      <!-- SECCIÓN 3: TECNOLOGÍA -->
-      <section class="category-section space-y-4 pt-4" id="sec-tecnologia">
-        <div class="flex items-center justify-between border-b border-surface-container pb-3">
-          <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0284c7] flex items-center justify-center">
-              <span class="material-symbols-outlined text-[24px]">terminal</span>
-            </div>
-            <div>
-              <h2 class="font-headline-md text-xl sm:text-2xl font-bold text-on-surface">Tecnología</h2>
-              <p class="text-xs sm:text-sm text-on-surface-variant">Soporte informático, telecomunicaciones y conectividad segura</p>
-            </div>
-          </div>
-        </div>
+      </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Tarjeta 1 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#0284c7] flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">support_agent</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Mesa de Ayuda TI (Helpdesk)</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Apertura de tickets para soporte informático, red e impresoras.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] text-sm font-semibold transition-colors" href="#">
-                <span>Abrir Ticket</span>
-                <span class="material-symbols-outlined text-[16px]">add_circle</span>
-              </a>
-            </div>
-          </div>
+      <!-- Mensaje cuando la búsqueda no encuentra coincidencias -->
+      <div id="sin-resultados-busqueda" class="hidden bg-surface-container-lowest rounded-xl shadow-sm p-8 text-center">
+        <span class="material-symbols-outlined text-outline text-[34px]" translate="no">search_off</span>
+        <p class="font-headline-sm text-headline-sm text-on-surface mt-2">No se encontró ninguna aplicación con ese nombre</p>
+        <p class="font-body-sm text-body-sm text-tertiary mt-1">Verifica la escritura o limpia el buscador superior.</p>
+      </div>
 
-          <!-- Tarjeta 2 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">mail</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Gestión de Correo Zimbra</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Administración de buzones corporativos y cuotas.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Gestionar Cuenta</span>
-                <span class="material-symbols-outlined text-[16px]">settings</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Tarjeta 3 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">vpn_key</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Configuración VPN HidroVen</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Acceso remoto seguro para personal en plantas y estaciones.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Descargar Perfil</span>
-                <span class="material-symbols-outlined text-[16px]">download</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Tarjeta 4 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">network_check</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Monitoreo y Estatus de Red</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Tablero de conectividad de enlaces satelitales y fibra óptica.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Ver Estatus</span>
-                <span class="material-symbols-outlined text-[16px]">monitoring</span>
-              </a>
-            </div>
-          </div>
-
-          <!-- Tarjeta 5 -->
-          <div class="bg-surface-container-lowest rounded-xl p-6 border border-surface-container shadow-sm flex flex-col justify-between group hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
-            <div class="flex items-start gap-4 mb-4">
-              <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0 group-hover:bg-primary group-hover:text-on-primary transition-all">
-                <span class="material-symbols-outlined text-[26px]">devices</span>
-              </div>
-              <div class="space-y-1">
-                <h3 class="font-headline-sm text-base font-bold text-on-surface">Inventario de Equipos TI</h3>
-                <p class="text-sm text-on-surface-variant leading-relaxed">Registro de activos tecnológicos y custodias.</p>
-              </div>
-            </div>
-            <div class="pt-3 border-t border-surface-container/60 flex justify-end">
-              <a class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-surface-container-low hover:bg-primary hover:text-on-primary text-on-surface text-sm font-semibold transition-colors" href="#">
-                <span>Consultar</span>
-                <span class="material-symbols-outlined text-[16px]">search</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
+      </div>
     </div>
   </main>
 
-  <!-- Pie de Página Institucional -->
   <%- include('partials/footer') %>
 
-  <!-- Notificación Flotante SIA (Toast) -->
-  <div id="sia-toast" class="fixed bottom-6 right-6 z-50 hidden bg-[#006194] text-white px-5 py-3.5 rounded-xl shadow-2xl items-center gap-3 border border-white/20 transition-all">
-    <span class="material-symbols-outlined text-[24px] text-secondary-container">check_circle</span>
-    <div>
-      <div class="font-bold text-sm leading-tight" id="sia-toast-title">Ingresando al módulo...</div>
-      <div class="text-xs text-white/80" id="sia-toast-desc">Redirigiendo de forma segura</div>
-    </div>
-  </div>
+  <div id="sidebar-overlay" class="hidden fixed inset-0 bg-transparent z-40 pointer-events-none" onclick="toggleSidebar()"></div>
+  <script src="/Sidebar.js"></script>
 
-  <!-- Scripts Interactivos -->
+  <!-- Buscador instantáneo en cliente -->
   <script>
+    const RUTAS_SIA = {
+      'Dpto de Almacen': 'http://192.168.253.12/sia/almacen/',
+      'Bancos': 'http://192.168.253.12/sia/bancos/',
+      'Dpto. de Bienes': 'http://192.168.253.12/sia/bienes/',
+      'Dpto. de Compras': 'http://192.168.253.12/sia/compras/',
+      'Contabilidad': 'http://192.168.253.12/sia/contabilidad/',
+      'Ingresos': 'http://192.168.253.12/sia/ingresos/',
+      'Nomina': 'http://192.168.253.12/sia/nomina/',
+      'Pagos': 'http://192.168.253.12/sia/pagos/',
+      'Dpto. de Presupuesto': 'http://192.168.253.12/sia/presupuesto/'
+    };
+
     document.addEventListener('DOMContentLoaded', () => {
-      // Filtrado por Categorías
-      const filterBtns = document.querySelectorAll('.filter-btn');
-      const sections = {
-        'trabajadores': document.getElementById('sec-trabajadores'),
-        'administracion': document.getElementById('sec-administracion'),
-        'tecnologia': document.getElementById('sec-tecnologia')
-      };
+      const inputBuscar = document.getElementById('buscador-portal');
+      const bloques = document.querySelectorAll('.bloque-subdivision');
+      const msgVacio = document.getElementById('sin-resultados-busqueda');
 
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const filter = btn.dataset.filter;
+      if (!inputBuscar || bloques.length === 0) return;
 
-          filterBtns.forEach(b => {
-            b.classList.remove('bg-[#0284c7]', 'text-white', 'font-semibold', 'shadow-sm');
-            b.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'font-medium');
+      inputBuscar.addEventListener('input', (e) => {
+        const termino = e.target.value.toLowerCase().trim();
+        let totalVisibles = 0;
+
+        bloques.forEach(bloque => {
+          const tarjetas = bloque.querySelectorAll('.tarjeta-enlace');
+          let visiblesEnBloque = 0;
+
+          tarjetas.forEach(tarjeta => {
+            const titulo = tarjeta.getAttribute('data-titulo') || '';
+            const coincide = titulo.includes(termino);
+            tarjeta.classList.toggle('hidden', !coincide);
+            if (coincide) {
+              visiblesEnBloque++;
+              totalVisibles++;
+            }
           });
-          btn.classList.add('bg-[#0284c7]', 'text-white', 'font-semibold', 'shadow-sm');
-          btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'font-medium');
 
-          if (filter === 'all') {
-            Object.values(sections).forEach(sec => sec && sec.classList.remove('hidden'));
-          } else {
-            Object.keys(sections).forEach(key => {
-              if (sections[key]) {
-                if (key === filter) {
-                  sections[key].classList.remove('hidden');
-                } else {
-                  sections[key].classList.add('hidden');
-                }
-              }
-            });
-          }
+          bloque.classList.toggle('hidden', visiblesEnBloque === 0);
         });
+
+        if (msgVacio) {
+          msgVacio.classList.toggle('hidden', totalVisibles > 0);
+        }
       });
     });
 
-    // Lógica del Menú Desplegable SIA
     function toggleSiaMenu(e) {
       if (e) e.stopPropagation();
       const menu = document.getElementById('sia-dropdown-menu');
@@ -506,50 +543,29 @@
       if (menu) menu.classList.add('hidden');
       if (caret) caret.style.transform = 'rotate(0deg)';
 
-      const toast = document.getElementById('sia-toast');
-      const toastTitle = document.getElementById('sia-toast-title');
-      const toastDesc = document.getElementById('sia-toast-desc');
-
-      if (toast && toastTitle && toastDesc) {
-        toastTitle.textContent = 'Accediendo a: ' + name;
-        toastDesc.textContent = 'Cargando entorno SIA corporativo...';
-        toast.classList.remove('hidden');
-        toast.classList.add('flex');
-        setTimeout(() => {
-          toast.classList.add('hidden');
-          toast.classList.remove('flex');
-        }, 3500);
-      }
+      const destino = RUTAS_SIA[name];
+      if (!destino) return;
+      window.open(destino, '_blank', 'noopener,noreferrer');
     }
 
     document.addEventListener('click', (event) => {
-      (function() {
-        const menu = document.getElementById('sia-dropdown-menu');
-        const btn = document.getElementById('btn-toggle-sia');
-        const caret = document.getElementById('sia-caret-icon');
-        if (menu && !menu.classList.contains('hidden')) {
-          if (!menu.contains(event.target) && !btn.contains(event.target)) {
-            menu.classList.add('hidden');
-            if (caret) caret.style.transform = 'rotate(0deg)';
-          }
-        }
-      })();
+      const menu = document.getElementById('sia-dropdown-menu');
+      const cardSia = document.getElementById('card-sia');
+      const caret = document.getElementById('sia-caret-icon');
+      if (menu && !menu.classList.contains('hidden') && !menu.contains(event.target) && !cardSia?.contains(event.target)) {
+        menu.classList.add('hidden');
+        if (caret) caret.style.transform = 'rotate(0deg)';
+      }
     });
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape') {
         const menu = document.getElementById('sia-dropdown-menu');
         const caret = document.getElementById('sia-caret-icon');
-        if (menu && !menu.classList.contains('hidden')) {
-          menu.classList.add('hidden');
-          if (caret) caret.style.transform = 'rotate(0deg)';
-        }
+        if (menu) menu.classList.add('hidden');
+        if (caret) caret.style.transform = 'rotate(0deg)';
       }
     });
   </script>
-
-  <script src="/sidebar.js"></script>
-  <div id="sidebar-overlay" class="hidden fixed inset-0 bg-transparent z-40 pointer-events-none" onclick="toggleSidebar()"></div>
-
 </body>
 </html>

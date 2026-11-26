@@ -1,21 +1,37 @@
-// src/controllers/authController.js
+// scr/controllers/authController.js
+const crypto = require('crypto');
 const conexion = require('../conexion');
 const bcrypt = require('bcrypt');
 const {
-    generarCodigoOTP,
     mascararCorreo,
     enviarCodigoRecuperacion
 } = require('../services/mailer');
+const {
+    limpiarDigitos,
+    validarCedulaVE,
+    validarPasswordSegura,
+    validarCorreoOpcional
+} = require('../utils/validators');
 
-const limpiarDigitos = (valor = '') => String(valor).replace(/\D/g, '');
-
-const validarCorreoFormato = (correo = '') =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(correo).trim());
+const generarCodigoOTP = () => crypto.randomInt(100000, 1000000).toString();
 
 // Controlador para procesar el inicio de sesión
 const loginUsuario = async (req, res) => {
     const { usuario, password } = req.body;
-    const cedula = limpiarDigitos(usuario) || usuario;
+    const validacionCedula = validarCedulaVE(usuario);
+
+    if (!validacionCedula.ok) {
+        return res.json({
+            success: false,
+            message: 'Ingrese una cédula venezolana válida para iniciar sesión.'
+        });
+    }
+
+    if (!password || typeof password !== 'string') {
+        return res.json({ success: false, message: 'Debe ingresar su contraseña.' });
+    }
+
+    const cedula = validacionCedula.value;
 
     const query = `
         SELECT 
@@ -33,7 +49,10 @@ const loginUsuario = async (req, res) => {
     conexion.query(query, [cedula], async (err, results) => {
         if (err) {
             console.error('Error al consultar la base de datos:', err);
-            return res.json({ success: false, message: 'Error interno del servidor' });
+            if (!res.headersSent) {
+                return res.json({ success: false, message: 'Error interno del servidor' });
+            }
+            return;
         }
 
         if (results.length === 0) {
@@ -42,7 +61,7 @@ const loginUsuario = async (req, res) => {
 
         const empleado = results[0];
 
-        if (empleado.estado.toLowerCase() !== 'activo') {
+        if (String(empleado.estado).toLowerCase() !== 'activo') {
             return res.json({
                 success: false,
                 message: 'Su usuario se encuentra inactivo en el sistema. Comuníquese con la Gerencia de Telemática para más información.'
@@ -82,7 +101,7 @@ const loginUsuario = async (req, res) => {
                 return res.json({ success: false, message: 'Contraseña incorrecta.' });
             }
 
-            // 3. NUEVA VALIDACIÓN: Si el usuario tiene clave por defecto (cambiar_password = 1)
+            // 3. Si el usuario tiene clave por defecto (cambiar_password = 1)
             if (empleado.cambiar_password === 1) {
                 return res.json({
                     success: true,
@@ -92,7 +111,6 @@ const loginUsuario = async (req, res) => {
                 });
             }
 
-            // Guardamos los datos completos del usuario en la sesión si ya la había cambiado antes
             req.session.user = {
                 id: empleado.Id,
                 cedula: empleado.cedula,
@@ -120,17 +138,19 @@ const logoutUsuario = (req, res) => {
     });
 };
 
-// Auxiliar: busca empleado activo y valida últimos 4 dígitos del teléfono
+// Auxiliar: busca empleado activo y valida cédula + últimos 4 dígitos del teléfono
 const buscarEmpleadoVerificado = (cedulaRaw, ultimos4Raw, callback) => {
-    const cedula = limpiarDigitos(cedulaRaw);
+    const validacionCedula = validarCedulaVE(cedulaRaw);
     const ultimos4 = limpiarDigitos(ultimos4Raw);
 
-    if (!cedula || ultimos4.length !== 4) {
+    if (!validacionCedula.ok || ultimos4.length !== 4) {
         return callback(null, {
             ok: false,
-            message: 'Ingrese una cédula válida y los últimos 4 dígitos de su teléfono.'
+            message: 'Ingrese una cédula venezolana válida y los últimos 4 dígitos numéricos de su teléfono.'
         });
     }
+
+    const cedula = validacionCedula.value;
 
     const query = `
         SELECT u.Id, u.cedula, u.correo, u.estado, i.telefono, i.nombres, i.apellidos
@@ -181,7 +201,10 @@ const crearYEnviarCodigo = async (idUsuario, correoDestino, esCorreoNuevo, res, 
         (errUpdate) => {
             if (errUpdate) {
                 console.error('Error al invalidar códigos previos:', errUpdate);
-                return res.json({ success: false, message: 'Error interno al generar el código.' });
+                if (!res.headersSent) {
+                    return res.json({ success: false, message: 'Error interno al generar el código.' });
+                }
+                return;
             }
 
             const insertQuery = `
@@ -196,22 +219,29 @@ const crearYEnviarCodigo = async (idUsuario, correoDestino, esCorreoNuevo, res, 
                 async (errInsert, result) => {
                     if (errInsert) {
                         console.error('Error al guardar código de recuperación:', errInsert);
-                        return res.json({ success: false, message: 'Error interno al registrar el código.' });
+                        if (!res.headersSent) {
+                            return res.json({ success: false, message: 'Error interno al registrar el código.' });
+                        }
+                        return;
                     }
 
                     try {
                         await enviarCodigoRecuperacion(correoDestino, codigo);
-                        return res.json({
-                            success: true,
-                            recuperacionId: result.insertId,
-                            ...extraPayload
-                        });
+                        if (!res.headersSent) {
+                            return res.json({
+                                success: true,
+                                recuperacionId: result.insertId,
+                                ...extraPayload
+                            });
+                        }
                     } catch (mailErr) {
                         console.error('Error al enviar correo SMTP:', mailErr);
-                        return res.json({
-                            success: false,
-                            message: 'No se pudo enviar el correo de verificación. Intente más tarde.'
-                        });
+                        if (!res.headersSent) {
+                            return res.json({
+                                success: false,
+                                message: 'No se pudo enviar el correo de verificación. Intente más tarde.'
+                            });
+                        }
                     }
                 }
             );
@@ -255,11 +285,18 @@ const solicitarRecuperacion = (req, res) => {
 // Paso 1B: Enviar código al correo ingresado por un usuario sin correo previo
 const enviarCodigoCorreoNuevo = (req, res) => {
     const { cedula, ultimos4, correo } = req.body;
-    const correoLimpio = String(correo || '').trim().toLowerCase();
+    const validacionCorreo = validarCorreoOpcional(correo);
 
-    if (!validarCorreoFormato(correoLimpio)) {
-        return res.json({ success: false, message: 'Ingresa un correo electrónico válido.' });
+    if (!validacionCorreo.ok || !validacionCorreo.value) {
+        return res.json({
+            success: false,
+            message: validacionCorreo.ok
+                ? 'Debe ingresar un correo electrónico para recibir el código.'
+                : validacionCorreo.message
+        });
     }
+
+    const correoLimpio = validacionCorreo.value;
 
     buscarEmpleadoVerificado(cedula, ultimos4, (err, check) => {
         if (err) {
@@ -300,7 +337,10 @@ const verificarCodigoRecuperacion = (req, res) => {
     conexion.query(query, [recuperacionId], async (err, rows) => {
         if (err) {
             console.error('Error en verificarCodigoRecuperacion:', err);
-            return res.json({ success: false, message: 'Error interno del servidor.' });
+            if (!res.headersSent) {
+                return res.json({ success: false, message: 'Error interno del servidor.' });
+            }
+            return;
         }
 
         if (rows.length === 0) {
@@ -338,7 +378,10 @@ const verificarCodigoRecuperacion = (req, res) => {
                 (errVer) => {
                     if (errVer) {
                         console.error('Error al marcar código verificado:', errVer);
-                        return res.json({ success: false, message: 'Error interno al verificar el código.' });
+                        if (!res.headersSent) {
+                            return res.json({ success: false, message: 'Error interno al verificar el código.' });
+                        }
+                        return;
                     }
 
                     return res.json({
@@ -349,7 +392,9 @@ const verificarCodigoRecuperacion = (req, res) => {
             );
         } catch (error) {
             console.error('Error comparando OTP:', error);
-            return res.json({ success: false, message: 'Error interno del servidor.' });
+            if (!res.headersSent) {
+                return res.json({ success: false, message: 'Error interno del servidor.' });
+            }
         }
     });
 };
@@ -363,16 +408,13 @@ const restablecerPasswordRecuperacion = async (req, res) => {
         return res.json({ success: false, message: 'Solicitud inválida.' });
     }
 
-    if (!nuevaPassword || nuevaPassword.length < 8) {
-        return res.json({ success: false, message: 'La nueva contraseña debe tener al menos 8 caracteres.' });
-    }
-
     if (nuevaPassword !== confirmarPassword) {
         return res.json({ success: false, message: 'Las contraseñas no coinciden.' });
     }
 
-    if (nuevaPassword === '%hidrolara123%') {
-        return res.json({ success: false, message: 'No puedes usar la contraseña por defecto.' });
+    const validacionPass = validarPasswordSegura(nuevaPassword, { permitirPorDefecto: false });
+    if (!validacionPass.ok) {
+        return res.json({ success: false, message: validacionPass.message });
     }
 
     const query = `
@@ -386,7 +428,10 @@ const restablecerPasswordRecuperacion = async (req, res) => {
     conexion.query(query, [recuperacionId], async (err, rows) => {
         if (err) {
             console.error('Error en restablecerPasswordRecuperacion:', err);
-            return res.json({ success: false, message: 'Error interno del servidor.' });
+            if (!res.headersSent) {
+                return res.json({ success: false, message: 'Error interno del servidor.' });
+            }
+            return;
         }
 
         if (rows.length === 0) {
@@ -408,7 +453,7 @@ const restablecerPasswordRecuperacion = async (req, res) => {
                 return res.json({ success: false, message: 'Código de verificación inválido.' });
             }
 
-            const hashedPassword = await bcrypt.hash(nuevaPassword, 10);
+            const hashedPassword = await bcrypt.hash(validacionPass.value, 10);
 
             const updateUsuarioQuery = rec.es_correo_nuevo === 1
                 ? 'UPDATE usuario SET password = ?, correo = ?, cambiar_password = 0 WHERE Id = ?'
@@ -421,7 +466,10 @@ const restablecerPasswordRecuperacion = async (req, res) => {
             conexion.query(updateUsuarioQuery, paramsUsuario, (errUpd) => {
                 if (errUpd) {
                     console.error('Error al actualizar contraseña/correo:', errUpd);
-                    return res.json({ success: false, message: 'Error al guardar la nueva contraseña.' });
+                    if (!res.headersSent) {
+                        return res.json({ success: false, message: 'Error al guardar la nueva contraseña.' });
+                    }
+                    return;
                 }
 
                 conexion.query(
@@ -436,7 +484,9 @@ const restablecerPasswordRecuperacion = async (req, res) => {
             });
         } catch (error) {
             console.error('Error al restablecer contraseña:', error);
-            return res.json({ success: false, message: 'Error interno del servidor.' });
+            if (!res.headersSent) {
+                return res.json({ success: false, message: 'Error interno del servidor.' });
+            }
         }
     });
 };

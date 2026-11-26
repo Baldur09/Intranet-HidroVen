@@ -54,6 +54,52 @@ function renderizarVistaEnlaces(res, slug, vistaEjs) {
     });
 }
 
+function obtenerSubdivisionesActivasPorSlug(slug, callback) {
+    const queryPantalla = `SELECT Id, nombre, slug FROM pantallas WHERE slug = ? AND estado = 'Activo' LIMIT 1`;
+    conexion.query(queryPantalla, [slug], (err, pantallas) => {
+        if (err || pantallas.length === 0) {
+            return callback(err, { Id: null, nombre: 'Aplicaciones', slug }, []);
+        }
+
+        const pantalla = pantallas[0];
+        const queryContenido = `
+            SELECT s.Id AS id_subdivision, s.nombre AS subdivision_nombre,
+                   e.Id AS id_enlace, e.titulo, e.url, e.logo
+            FROM subdivision s
+            LEFT JOIN enlaces e ON e.id_subdivision = s.Id AND e.estado = 'Activo'
+            WHERE s.id_pantalla = ? AND s.estado = 'Activo'
+            ORDER BY s.Id ASC, e.Id ASC
+        `;
+
+        conexion.query(queryContenido, [pantalla.Id], (errSub, rows) => {
+            if (errSub) {
+                return callback(errSub, pantalla, []);
+            }
+
+            const mapaSubdivisiones = new Map();
+            rows.forEach(row => {
+                if (!mapaSubdivisiones.has(row.id_subdivision)) {
+                    mapaSubdivisiones.set(row.id_subdivision, {
+                        id: row.id_subdivision,
+                        nombre: row.subdivision_nombre,
+                        enlaces: []
+                    });
+                }
+                if (row.id_enlace) {
+                    mapaSubdivisiones.get(row.id_subdivision).enlaces.push({
+                        id: row.id_enlace,
+                        titulo: row.titulo,
+                        url: row.url,
+                        logo: row.logo
+                    });
+                }
+            });
+
+            callback(null, pantalla, Array.from(mapaSubdivisiones.values()));
+        });
+    });
+}
+
 router.get('/inicio', verificarSesion, (req, res) => {
     const queryCarrusel = `
         SELECT Id AS id, titulo, ubicacion, imagen
@@ -73,18 +119,41 @@ router.get('/inicio', verificarSesion, (req, res) => {
 
 // Rutas exclusivas de Administrador
 router.get('/dashboard', verificarSesion, esAdmin, (req, res) => {
-    const queryConteo = `SELECT COUNT(*) AS totalActivos FROM carrusel WHERE estado = 'Activo'`;
+    const queryUsuariosActivos = `SELECT COUNT(*) AS total FROM usuario WHERE estado = 'Activo'`;
+    const queryEnlacesActivos = `SELECT COUNT(*) AS total FROM enlaces WHERE estado = 'Activo'`;
+    const queryCarruselActivos = `SELECT COUNT(*) AS total FROM carrusel WHERE estado = 'Activo'`;
 
-    conexion.query(queryConteo, (err, results) => {
-        const carruselActivos = (!err && results && results.length > 0)
-            ? Number(results[0].totalActivos) || 0
+    conexion.query(queryUsuariosActivos, (errUsr, resUsr) => {
+        if (errUsr) {
+            console.error('Error al obtener conteo de usuarios activos:', errUsr);
+        }
+        const usuariosActivos = (!errUsr && resUsr && resUsr.length > 0)
+            ? Number(resUsr[0].total) || 0
             : 0;
 
-        if (err) {
-            console.error('Error al obtener conteo de carrusel:', err);
-        }
+        conexion.query(queryEnlacesActivos, (errEnl, resEnl) => {
+            if (errEnl) {
+                console.error('Error al obtener conteo de enlaces activos:', errEnl);
+            }
+            const enlacesActivos = (!errEnl && resEnl && resEnl.length > 0)
+                ? Number(resEnl[0].total) || 0
+                : 0;
 
-        res.render('dashboard', { carruselActivos });
+            conexion.query(queryCarruselActivos, (errCar, resCar) => {
+                if (errCar) {
+                    console.error('Error al obtener conteo de carrusel activos:', errCar);
+                }
+                const carruselActivos = (!errCar && resCar && resCar.length > 0)
+                    ? Number(resCar[0].total) || 0
+                    : 0;
+
+                res.render('dashboard', {
+                    usuariosActivos,
+                    enlacesActivos,
+                    carruselActivos
+                });
+            });
+        });
     });
 });
 
@@ -102,7 +171,15 @@ router.get('/gestion-enlaces', verificarSesion, esAdmin, (req, res) => {
 
 // Rutas para ambos roles (Administrador y Empleado)
 router.get('/apps', verificarSesion, (req, res) => {
-    res.render('apps');
+    obtenerSubdivisionesActivasPorSlug('apps', (err, pantalla, subdivisiones) => {
+        if (err) {
+            console.error('Error al cargar contenido de apps:', err);
+        }
+        res.render('apps', {
+            pantalla,
+            subdivisiones: subdivisiones || []
+        });
+    });
 });
 
 router.get('/bancos', verificarSesion, (req, res) => {
