@@ -24,6 +24,42 @@
       overflow-y: auto !important;
       scroll-behavior: smooth;
     }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      overflow-wrap: anywhere;
+    }
+
+    img, svg, video, canvas {
+      max-width: 100%;
+    }
+
+    input, select, textarea, button {
+      max-width: 100%;
+    }
+
+    header summary {
+      list-style: none;
+    }
+
+    header summary::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (max-width: 767px) {
+      .overflow-x-auto > table {
+        min-width: 640px;
+      }
+    }
+
   </style>
   <% if (typeof headStyles !== 'undefined') { %>
     <%- include(headStyles) %>

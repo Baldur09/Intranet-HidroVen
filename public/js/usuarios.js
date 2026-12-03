@@ -4,6 +4,8 @@
   let registrosPorPagina = 10;
   let usuarioSeleccionadoParaBaja = null;
 
+  const CLAVE_DEFECTO = '%hidrolara123%';
+
   function formatearCedula(cedula) {
     if (!cedula) return '';
     let soloNumeros = String(cedula).replace(/\D/g, '');
@@ -29,6 +31,135 @@
       box.classList.add('hidden');
       box.classList.remove('flex');
     }
+  }
+
+  function validarDatosFormularioUsuario({
+    nombres,
+    apellidos,
+    cedulaCruda,
+    cedulaLimpia,
+    correo,
+    telefonoCruda,
+    id_gerencia,
+    id_rol,
+    password,
+    passwordObligatoria,
+    prefijoIds
+  }) {
+    if (!nombres) {
+      return {
+        ok: false,
+        message: 'El campo Nombres está vacío y es obligatorio.',
+        fieldId: `${prefijoIds}nombres`
+      };
+    }
+
+    if (!apellidos) {
+      return {
+        ok: false,
+        message: 'El campo Apellidos está vacío y es obligatorio.',
+        fieldId: `${prefijoIds}apellidos`
+      };
+    }
+
+    if (!cedulaCruda || !cedulaLimpia) {
+      return {
+        ok: false,
+        message: 'El campo Cédula está vacío o no contiene dígitos numéricos válidos.',
+        fieldId: `${prefijoIds}cedula`
+      };
+    }
+
+    if (cedulaLimpia.length < 6 || cedulaLimpia.length > 9 || !/^\d{6,9}$/.test(cedulaLimpia)) {
+      return {
+        ok: false,
+        message: `La cédula (${cedulaLimpia}) no tiene los caracteres necesarios: debe tener entre 6 y 9 dígitos numéricos.`,
+        fieldId: `${prefijoIds}cedula`
+      };
+    }
+
+    if (correo !== null && correo !== '') {
+      const formatoValido = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo);
+      if (!formatoValido) {
+        return {
+          ok: false,
+          message: 'El correo electrónico ingresado no tiene un formato válido (ej. usuario@hotmail.com).',
+          fieldId: `${prefijoIds}correo`
+        };
+      }
+    }
+
+    const telefonoLimpio = String(telefonoCruda || '').replace(/\D/g, '');
+    if (!telefonoLimpio) {
+      return {
+        ok: false,
+        message: 'El campo Teléfono está vacío y es obligatorio.',
+        fieldId: `${prefijoIds}telefono`
+      };
+    }
+
+    if (telefonoLimpio.length !== 11) {
+      return {
+        ok: false,
+        message: `El teléfono tiene ${telefonoLimpio.length} dígitos y debe tener exactamente 11 dígitos numéricos (ej. 04245387076).`,
+        fieldId: `${prefijoIds}telefono`
+      };
+    }
+
+    const prefijoValido = /^(0412|0414|0416|0422|0424|0426|02\d\d)\d{7}$/.test(telefonoLimpio);
+    if (!prefijoValido) {
+      return {
+        ok: false,
+        message: 'El teléfono no tiene un código de operadora o línea válido en Venezuela (0412, 0414, 0416, 0422, 0424, 0426 o 02xx).',
+        fieldId: `${prefijoIds}telefono`
+      };
+    }
+
+    if (!id_gerencia) {
+      return {
+        ok: false,
+        message: 'Debe seleccionar una Gerencia / Departamento.',
+        fieldId: `${prefijoIds}gerencia`
+      };
+    }
+
+    if (!id_rol) {
+      return {
+        ok: false,
+        message: 'Debe seleccionar un Rol de Sistema.',
+        fieldId: `${prefijoIds}rol`
+      };
+    }
+
+    const esDefecto = password === CLAVE_DEFECTO;
+    const cumpleSegura = password.length >= 8 && /[^A-Za-z0-9]/.test(password);
+
+    if (passwordObligatoria) {
+      if (!password || !password.trim()) {
+        return {
+          ok: false,
+          message: 'El campo Clave Provisional está vacío y es obligatorio.',
+          fieldId: `${prefijoIds}password-temp`
+        };
+      }
+      if (!esDefecto && !cumpleSegura) {
+        return {
+          ok: false,
+          message: `La contraseña debe tener al menos 8 caracteres y 1 carácter especial, o usar la clave por defecto (${CLAVE_DEFECTO}).`,
+          fieldId: `${prefijoIds}password-temp`
+        };
+      }
+    } else if (password && password.trim() !== '') {
+      if (!esDefecto && !cumpleSegura) {
+        return {
+          ok: false,
+          message: `La nueva contraseña debe tener al menos 8 caracteres y 1 carácter especial, o usar la clave por defecto (${CLAVE_DEFECTO}).`,
+          fieldId: `${prefijoIds}password-temp`
+        };
+      }
+    }
+
+    return { ok: true, telefonoLimpio };
   }
 
   const toast = document.getElementById('toast-notificacion');
@@ -278,7 +409,7 @@
       document.body.style.overflow = 'hidden';
       if (inputPassword) {
         inputPassword.type = 'text';
-        inputPassword.value = '%hidrolara123%';
+        inputPassword.value = CLAVE_DEFECTO;
       }
       if (iconoTogglePassword) {
         iconoTogglePassword.textContent = 'visibility_off';
@@ -340,45 +471,45 @@
 
       const nombres = document.getElementById('input-nombres').value.trim();
       const apellidos = document.getElementById('input-apellidos').value.trim();
-      const cedulaInput = document.getElementById('input-cedula').value.trim().replace(/\D/g, '');
+      const cedulaCruda = document.getElementById('input-cedula').value.trim();
+      const cedulaLimpia = cedulaCruda.replace(/\D/g, '');
       const correoInput = document.getElementById('input-correo').value.trim();
       const correo = correoInput === '' ? null : correoInput;
-      const telefono = document.getElementById('input-telefono').value.trim();
+      const telefonoCruda = document.getElementById('input-telefono').value.trim();
       const id_gerencia = document.getElementById('select-gerencia').value;
       const id_rol = document.getElementById('select-rol').value;
       const password = inputPassword.value;
 
-      if (!nombres || !apellidos) {
-        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar nombres y apellidos del usuario.');
-        return;
-      }
+      const validacion = validarDatosFormularioUsuario({
+        nombres,
+        apellidos,
+        cedulaCruda,
+        cedulaLimpia,
+        correo,
+        telefonoCruda,
+        id_gerencia,
+        id_rol,
+        password,
+        passwordObligatoria: true,
+        prefijoIds: 'input-'
+      });
 
-      if (!cedulaInput) {
-        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar el número de cédula.');
-        return;
-      }
-
-      if (!telefono) {
-        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar el número de teléfono.');
-        return;
-      }
-
-      if (!id_gerencia || !id_rol) {
-        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe seleccionar una gerencia y un rol.');
-        return;
-      }
-
-      if (!password) {
-        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', 'Debe ingresar una contraseña.');
+      if (!validacion.ok) {
+        let campoId = validacion.fieldId;
+        if (campoId === 'input-gerencia') campoId = 'select-gerencia';
+        if (campoId === 'input-rol') campoId = 'select-rol';
+        mostrarErrorModal('error-modal-crear', 'texto-error-modal-crear', validacion.message);
+        const campoError = document.getElementById(campoId);
+        if (campoError) campoError.focus();
         return;
       }
 
       const nuevoUsuarioData = {
         nombres,
         apellidos,
-        cedula: cedulaInput,
+        cedula: cedulaLimpia,
         correo,
-        telefono,
+        telefono: validacion.telefonoLimpio,
         id_gerencia: Number(id_gerencia),
         id_rol: Number(id_rol),
         password
@@ -473,7 +604,7 @@
     btnSetDefaultPass.addEventListener('click', (e) => {
       e.preventDefault();
       inputPasswordEditar.type = 'text';
-      inputPasswordEditar.value = '%hidrolara123%';
+      inputPasswordEditar.value = CLAVE_DEFECTO;
       if (iconoTogglePasswordEditar) {
         iconoTogglePasswordEditar.textContent = 'visibility_off';
       }
@@ -639,30 +770,43 @@
 
       const nombres = document.getElementById('editar-nombres').value.trim();
       const apellidos = document.getElementById('editar-apellidos').value.trim();
-      const cedulaInput = document.getElementById('editar-cedula').value.trim().replace(/\D/g, '');
+      const cedulaCruda = document.getElementById('editar-cedula').value.trim();
+      const cedulaLimpia = cedulaCruda.replace(/\D/g, '');
       const correoInput = document.getElementById('editar-correo').value.trim();
       const correo = correoInput === '' ? null : correoInput;
-      const telefono = document.getElementById('editar-telefono').value.trim();
+      const telefonoCruda = document.getElementById('editar-telefono').value.trim();
       const id_gerencia = document.getElementById('editar-gerencia').value;
       const id_rol = document.getElementById('editar-rol').value;
       const passwordIngresada = inputPasswordEditar ? inputPasswordEditar.value.trim() : '';
       const estado = document.querySelector('input[name="editar-estado-radio"]:checked').value;
 
-      if (!nombres || !apellidos || !cedulaInput || !telefono || !id_gerencia || !id_rol) {
-        mostrarErrorModal(
-          'error-modal-editar',
-          'texto-error-modal-editar',
-          'Por favor complete todos los campos obligatorios para actualizar.'
-        );
+      const validacion = validarDatosFormularioUsuario({
+        nombres,
+        apellidos,
+        cedulaCruda,
+        cedulaLimpia,
+        correo,
+        telefonoCruda,
+        id_gerencia,
+        id_rol,
+        password: passwordIngresada,
+        passwordObligatoria: false,
+        prefijoIds: 'editar-'
+      });
+
+      if (!validacion.ok) {
+        mostrarErrorModal('error-modal-editar', 'texto-error-modal-editar', validacion.message);
+        const campoError = document.getElementById(validacion.fieldId);
+        if (campoError) campoError.focus();
         return;
       }
 
       const usuarioEditadoData = {
         nombres,
         apellidos,
-        cedula: cedulaInput,
+        cedula: cedulaLimpia,
         correo,
-        telefono,
+        telefono: validacion.telefonoLimpio,
         id_gerencia: Number(id_gerencia),
         id_rol: Number(id_rol),
         estado

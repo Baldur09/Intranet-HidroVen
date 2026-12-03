@@ -215,16 +215,21 @@
             <!-- ENLACES DINÁMICOS DE ADMINISTRACIÓN (BD) -->
             <% if (subAdmin && subAdmin.enlaces) { %>
               <% subAdmin.enlaces.forEach(enlace => {
+                   const esRutaInterna = (enlace.url || '').startsWith('/');
                    let destinoLimpio = enlace.url;
-                   try {
-                     const u = new URL(enlace.url);
-                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                   } catch (e) {}
+                   if (esRutaInterna) {
+                     destinoLimpio = `Intranet ${enlace.url}`;
+                   } else {
+                     try {
+                       const u = new URL(enlace.url);
+                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                     } catch (e) {}
+                   }
               %>
                 <a
                   href="<%= enlace.url %>"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="<%= esRutaInterna ? '_self' : '_blank' %>"
+                  rel="<%= esRutaInterna ? '' : 'noopener noreferrer' %>"
                   data-titulo="<%= enlace.titulo.toLowerCase() %>"
                   class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
                 >
@@ -279,16 +284,21 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <% if (subTrab && subTrab.enlaces && subTrab.enlaces.length > 0) { %>
               <% subTrab.enlaces.forEach(enlace => {
+                   const esRutaInterna = (enlace.url || '').startsWith('/');
                    let destinoLimpio = enlace.url;
-                   try {
-                     const u = new URL(enlace.url);
-                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                   } catch (e) {}
+                   if (esRutaInterna) {
+                     destinoLimpio = `Intranet ${enlace.url}`;
+                   } else {
+                     try {
+                       const u = new URL(enlace.url);
+                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                     } catch (e) {}
+                   }
               %>
                 <a
                   href="<%= enlace.url %>"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="<%= esRutaInterna ? '_self' : '_blank' %>"
+                  rel="<%= esRutaInterna ? '' : 'noopener noreferrer' %>"
                   data-titulo="<%= enlace.titulo.toLowerCase() %>"
                   class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
                 >
@@ -344,16 +354,21 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             <% if (subTec && subTec.enlaces && subTec.enlaces.length > 0) { %>
               <% subTec.enlaces.forEach(enlace => {
+                   const esRutaInterna = (enlace.url || '').startsWith('/');
                    let destinoLimpio = enlace.url;
-                   try {
-                     const u = new URL(enlace.url);
-                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                   } catch (e) {}
+                   if (esRutaInterna) {
+                     destinoLimpio = `Intranet ${enlace.url}`;
+                   } else {
+                     try {
+                       const u = new URL(enlace.url);
+                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                     } catch (e) {}
+                   }
               %>
                 <a
                   href="<%= enlace.url %>"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="<%= esRutaInterna ? '_self' : '_blank' %>"
+                  rel="<%= esRutaInterna ? '' : 'noopener noreferrer' %>"
                   data-titulo="<%= enlace.titulo.toLowerCase() %>"
                   class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
                 >
@@ -409,16 +424,21 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               <% sub.enlaces.forEach(enlace => {
+                   const esRutaInterna = (enlace.url || '').startsWith('/');
                    let destinoLimpio = enlace.url;
-                   try {
-                     const u = new URL(enlace.url);
-                     destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                   } catch (e) {}
+                   if (esRutaInterna) {
+                     destinoLimpio = `Intranet ${enlace.url}`;
+                   } else {
+                     try {
+                       const u = new URL(enlace.url);
+                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+                     } catch (e) {}
+                   }
               %>
                 <a
                   href="<%= enlace.url %>"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target="<%= esRutaInterna ? '_self' : '_blank' %>"
+                  rel="<%= esRutaInterna ? '' : 'noopener noreferrer' %>"
                   data-titulo="<%= enlace.titulo.toLowerCase() %>"
                   class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
                 >

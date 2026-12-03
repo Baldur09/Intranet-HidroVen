@@ -1,52 +1,60 @@
-<div class="w-full rounded-2xl shadow-2xl flex flex-col gap-4 p-5 bg-white text-slate-800 border border-slate-200/80" style="box-shadow: rgba(15, 23, 42, 0.25) 0px 20px 40px -10px, rgba(15, 23, 42, 0.08) 0px 0px 0px 1px;">
+<div class="w-full max-h-[calc(100vh-6.5rem)] rounded-2xl shadow-2xl flex flex-col gap-3 p-5 bg-white text-slate-800 border border-slate-200/80 overflow-hidden" style="box-shadow: rgba(15, 23, 42, 0.25) 0px 20px 40px -10px, rgba(15, 23, 42, 0.08) 0px 0px 0px 1px;">
 
-  <!-- Header -->
-<div class="flex items-center justify-between pb-3 border-b border-slate-100">
+  <!-- Header (fijo) -->
+  <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
     <div class="flex items-center gap-2.5">
       <div class="h-10 w-auto flex items-center justify-center p-1.5 rounded-lg bg-slate-50 border border-slate-200/60 shadow-sm">
         <img src="/images/Logo_Hidroven_nuevo.png" alt="HidroVen" class="h-8 w-auto object-contain">
       </div>
       <span class="font-headline-sm text-base font-bold tracking-wide text-slate-900">Menú</span>
     </div>
-    <button aria-label="Desplegar menú" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all flex items-center justify-center" id="btn-sidebar-internal-toggle" type="button">
+    <button aria-label="Desplegar menú" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-all flex items-center justify-center cursor-pointer" id="btn-sidebar-internal-toggle" type="button">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M19 9l-7 7-7-7"></path></svg>
     </button>
   </div>
- <!-- Navigation Links -->
-  <div class="flex flex-col space-y-2.5 pt-1">
+
+  <!-- Navigation Links (con scroll) -->
+  <div class="flex flex-col space-y-2 pt-1 overflow-y-auto flex-1 pr-1">
     <!-- Visible para TODOS (Administrador y Empleado) -->
-    <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all" href="/perfil">
-      <span class="material-symbols-outlined text-[20px] text-slate-500">person</span>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/perfil">
+      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">person</span>
       <span class="truncate">Mi perfil</span>
     </a>
-    <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all" href="/directorio">
-      <span class="material-symbols-outlined text-[20px] text-slate-500">call</span>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/directorio">
+      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">call</span>
       <span class="truncate">Directorio Telefónico</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/bancos">
+      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">account_balance</span>
+      <span class="truncate">Bancos</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/organismos" title="Organismos Gubernamentales">
+      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">assured_workload</span>
+      <span class="truncate">Org. Gubernamentales</span>
     </a>
 
     <!-- Visible SOLO para Administrador -->
     <% if (user && user.rol === 'Administrador') { %>
-      <a id="nav-dashboard" class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all" href="/dashboard">
-        <span class="material-symbols-outlined text-[20px] text-slate-500">grid_view</span>
+      <a id="nav-dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/dashboard">
+        <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">grid_view</span>
         <span class="truncate">Dashboard</span>
       </a>
-      <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all" href="/usuarios">
-        <span class="material-symbols-outlined text-[20px] text-slate-500">manage_accounts</span>
+      <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/usuarios">
+        <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">manage_accounts</span>
         <span class="truncate">Gestión de Usuarios</span>
       </a>
-      <!-- Aquí podrás agregar tus futuros botones de admin -->
-       <a class="flex items-center gap-3 px-3 py-3 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all" href="/gestion-enlaces">
-        <span class="material-symbols-outlined text-[20px] text-slate-500">add_link</span>
+      <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/gestion-enlaces">
+        <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">add_link</span>
         <span class="truncate">Gestión de Enlaces</span>
       </a>
     <% } %>
   </div>
-<!-- Logout Button Mejorado (Semántico) -->
-<div class="pt-3 mt-2 border-t border-slate-100">
-  <a href="/logout" class="w-full flex items-center justify-center gap-2 py-3 px-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 transition-all text-[13.5px] font-semibold border border-red-200/60 no-underline">
-    <span class="material-symbols-outlined text-[17px] text-red-600">logout</span>
-    <span>Cerrar Sesión</span>
-  </a> 
-</div>
-</div>
+
+  <!-- Logout Button (fijo abajo) -->
+  <div class="pt-3 border-t border-slate-100 shrink-0">
+    <a href="/logout" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 transition-all text-[13.5px] font-semibold border border-red-200/60 no-underline">
+      <span class="material-symbols-outlined text-[17px] text-red-600" translate="no">logout</span>
+      <span>Cerrar Sesión</span>
+    </a>
+  </div>
 </div>

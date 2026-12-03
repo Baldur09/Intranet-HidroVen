@@ -8,14 +8,20 @@
   </div>
 <% } else { %>
   <div class="rounded-xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col relative group" id="carrusel-principal">
-    <div class="relative h-80 sm:h-96 w-full overflow-hidden">
-      <div
-        id="hero-carousel-slide"
-        class="w-full h-full bg-cover bg-center transition-all duration-700 ease-out transform group-hover:scale-105"
-        style="background-image: url(&quot;<%= listaSlides[0].imagen %>&quot;); opacity: 1;"
-      >
-        <div class="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-on-surface/20 to-transparent"></div>
-      </div>
+    <div class="relative h-80 sm:h-[420px] lg:h-[460px] w-full overflow-hidden bg-slate-900">
+      <!-- Imagen principal en alta nitidez -->
+      <img
+        id="hero-carousel-img"
+        src="<%= listaSlides[0].imagen %>"
+        alt="<%= listaSlides[0].titulo %>"
+        decoding="async"
+        fetchpriority="high"
+        class="w-full h-full object-cover object-center transition-opacity duration-500 ease-out"
+        style="opacity: 1;"
+      />
+
+      <!-- Degradado legibilidad -->
+      <div class="absolute inset-0 bg-gradient-to-t from-on-surface/85 via-on-surface/20 to-transparent pointer-events-none"></div>
 
       <!-- Ubicación arriba a la izquierda -->
       <div class="absolute top-4 left-4 z-10 max-w-[65%] sm:max-w-md">
@@ -90,10 +96,18 @@
 
       if (!Array.isArray(slidesData) || slidesData.length === 0) return;
 
+      // Precargar imágenes en memoria para transiciones instantáneas y nítidas
+      slidesData.forEach((s) => {
+        if (s && s.imagen) {
+          const preload = new Image();
+          preload.src = s.imagen;
+        }
+      });
+
       let currentIdx = 0;
       let autoPlayTimer = null;
 
-      const heroSlide = document.getElementById('hero-carousel-slide');
+      const heroImg = document.getElementById('hero-carousel-img');
       const slideTitle = document.getElementById('slide-title');
       const slideLocation = document.getElementById('slide-location');
       const slideCounter = document.getElementById('slide-counter');
@@ -105,14 +119,15 @@
         currentIdx = (index + slidesData.length) % slidesData.length;
         const item = slidesData[currentIdx];
 
-        if (heroSlide) {
-          heroSlide.style.opacity = '0.35';
+        if (heroImg) {
+          heroImg.style.opacity = '0.35';
           setTimeout(() => {
-            heroSlide.style.backgroundImage = `url("${item.imagen}")`;
+            heroImg.src = item.imagen;
+            heroImg.alt = item.titulo || '';
             if (slideTitle) slideTitle.textContent = item.titulo;
             if (slideLocation) slideLocation.textContent = item.ubicacion;
             if (slideCounter) slideCounter.textContent = `${currentIdx + 1} / ${slidesData.length}`;
-            heroSlide.style.opacity = '1';
+            heroImg.style.opacity = '1';
           }, 180);
         }
 
@@ -166,7 +181,7 @@
           }
         });
       });
-
+      
       startAutoPlay();
     })();
   </script>

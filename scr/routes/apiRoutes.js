@@ -153,10 +153,17 @@ router.post('/usuarios', verificarSesion, esAdmin, async (req, res) => {
             return res.status(400).json({ success: false, message: 'Ya existe un usuario registrado con esa cédula.' });
         }
 
+        let hashedPassword;
         try {
-            const hashedPassword = await bcrypt.hash(validacionPass.value, 10);
-            const cambiarPasswordVal = esClavePorDefecto ? 1 : 0;
+            hashedPassword = await bcrypt.hash(validacionPass.value, 10);
+        } catch (error) {
+            console.error('Error en el servidor:', error);
+            return res.status(500).json({ success: false, message: 'Error interno del servidor al cifrar la contraseña.' });
+        }
 
+        const cambiarPasswordVal = esClavePorDefecto ? 1 : 0;
+
+        const ejecutarInsercionUsuario = () => {
             const queryUsuario = `
                 INSERT INTO usuario (cedula, correo, password, estado, cambiar_password) 
                 VALUES (?, ?, ?, 'Activo', ?)
@@ -164,8 +171,18 @@ router.post('/usuarios', verificarSesion, esAdmin, async (req, res) => {
 
             conexion.query(queryUsuario, [cedulaLimpia, correoLimpio, hashedPassword, cambiarPasswordVal], (err, resultadoUsuario) => {
                 if (err) {
+                    if (err.code === 'ER_DUP_ENTRY') {
+                        const detalle = String(err.sqlMessage || err.message || '').toLowerCase();
+                        if (detalle.includes('correo')) {
+                            return res.status(400).json({ success: false, message: 'El correo electrónico ya está en uso.' });
+                        }
+                        return res.status(400).json({ success: false, message: 'La cédula o el correo electrónico ya están registrados.' });
+                    }
                     console.error('Error al insertar en usuario:', err);
-                    return res.status(500).json({ success: false, message: 'Error al registrar credenciales' });
+                    return res.status(500).json({
+                        success: false,
+                        message: `Error al registrar credenciales (${err.code || 'BD'}).`
+                    });
                 }
 
                 const id_usuario = resultadoUsuario.insertId;
@@ -180,15 +197,27 @@ router.post('/usuarios', verificarSesion, esAdmin, async (req, res) => {
                     (errInfo) => {
                         if (errInfo) {
                             console.error('Error al insertar en info_usuario:', errInfo);
-                            return res.status(500).json({ success: false, message: 'Error al registrar datos personales' });
+                            return res.status(500).json({ success: false, message: 'Error al registrar datos personales del usuario.' });
                         }
                         return res.json({ success: true, message: 'Usuario creado exitosamente.' });
                     }
                 );
             });
-        } catch (error) {
-            console.error('Error en el servidor:', error);
-            return res.status(500).json({ success: false, message: 'Error interno del servidor' });
+        };
+
+        if (correoLimpio) {
+            conexion.query('SELECT Id FROM usuario WHERE correo = ? LIMIT 1', [correoLimpio], (errCorreo, rowsCorreo) => {
+                if (errCorreo) {
+                    console.error('Error al verificar correo duplicado:', errCorreo);
+                    return res.status(500).json({ success: false, message: 'Error interno al verificar el correo electrónico.' });
+                }
+                if (rowsCorreo.length > 0) {
+                    return res.status(400).json({ success: false, message: 'El correo electrónico ya está en uso.' });
+                }
+                ejecutarInsercionUsuario();
+            });
+        } else {
+            ejecutarInsercionUsuario();
         }
     });
 });
@@ -261,10 +290,10 @@ router.put('/usuarios/:id', verificarSesion, esAdmin, async (req, res) => {
             return res.status(400).json({ success: false, message: 'Esa cédula ya pertenece a otro usuario registrado.' });
         }
 
-        try {
-            let queryUsuario;
-            let paramsUsuario;
+        let queryUsuario;
+        let paramsUsuario;
 
+        try {
             if (validacionPass && validacionPass.ok) {
                 const hashedPassword = await bcrypt.hash(validacionPass.value, 10);
                 const cambiarPasswordVal = esClavePorDefecto ? 1 : 0;
@@ -283,11 +312,26 @@ router.put('/usuarios/:id', verificarSesion, esAdmin, async (req, res) => {
                 `;
                 paramsUsuario = [cedulaLimpia, correoLimpio, estadoValido, id];
             }
+        } catch (error) {
+            console.error('Error interno al actualizar usuario:', error);
+            return res.status(500).json({ success: false, message: 'Error interno del servidor.' });
+        }
 
+        const ejecutarActualizacionUsuario = () => {
             conexion.query(queryUsuario, paramsUsuario, (err) => {
                 if (err) {
+                    if (err.code === 'ER_DUP_ENTRY') {
+                        const detalle = String(err.sqlMessage || err.message || '').toLowerCase();
+                        if (detalle.includes('correo')) {
+                            return res.status(400).json({ success: false, message: 'El correo electrónico ya está en uso.' });
+                        }
+                        return res.status(400).json({ success: false, message: 'La cédula o el correo ya pertenecen a otro usuario.' });
+                    }
                     console.error('Error al actualizar usuario:', err);
-                    return res.status(500).json({ success: false, message: 'Error al actualizar credenciales' });
+                    return res.status(500).json({
+                        success: false,
+                        message: `Error al actualizar credenciales (${err.code || 'BD'}).`
+                    });
                 }
 
                 const queryInfo = `
@@ -308,9 +352,21 @@ router.put('/usuarios/:id', verificarSesion, esAdmin, async (req, res) => {
                     }
                 );
             });
-        } catch (error) {
-            console.error('Error interno al actualizar usuario:', error);
-            return res.status(500).json({ success: false, message: 'Error interno del servidor.' });
+        };
+
+        if (correoLimpio) {
+            conexion.query('SELECT Id FROM usuario WHERE correo = ? AND Id != ? LIMIT 1', [correoLimpio, id], (errCorreo, rowsCorreo) => {
+                if (errCorreo) {
+                    console.error('Error al verificar correo duplicado en edición:', errCorreo);
+                    return res.status(500).json({ success: false, message: 'Error interno al verificar el correo electrónico.' });
+                }
+                if (rowsCorreo.length > 0) {
+                    return res.status(400).json({ success: false, message: 'El correo electrónico ya está en uso.' });
+                }
+                ejecutarActualizacionUsuario();
+            });
+        } else {
+            ejecutarActualizacionUsuario();
         }
     });
 });
@@ -477,6 +533,10 @@ function resolverLogo(url, logoIngresado, archivoSubido) {
 
 function formatearUrlDestino(urlCruda) {
     const limpia = String(urlCruda || '').trim();
+    if (!limpia) return '';
+    if (limpia.startsWith('/') && !limpia.startsWith('//')) {
+        return limpia;
+    }
     if (/^https?:\/\//i.test(limpia)) {
         return limpia;
     }
@@ -590,6 +650,7 @@ router.patch('/enlaces/:id/estado', verificarSesion, esAdmin, (req, res) => {
         res.json({ success: true, message: `Enlace marcado como ${estado || 'Inactivo'}.` });
     });
 });
+
 // =========================================================================
 // MÓDULO DE GESTIÓN DE CARRUSEL DE FOTOS (CON MULTER)
 // =========================================================================
@@ -764,4 +825,5 @@ router.delete('/carrusel/:id', verificarSesion, esAdmin, (req, res) => {
         });
     });
 });
+
 module.exports = router;

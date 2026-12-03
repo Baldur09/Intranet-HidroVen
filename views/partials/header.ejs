@@ -28,6 +28,18 @@
     <!-- Zona Derecha: Correo, Perfil y Menú Móvil -->
     <div class="flex items-center gap-2 flex-shrink-0">
       
+      <details class="relative lg:hidden">
+        <summary aria-label="Abrir navegación" class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </summary>
+        <nav aria-label="Navegación principal" class="absolute right-0 top-full mt-2 flex w-56 flex-col gap-1 rounded-xl border border-outline-variant/50 bg-surface-container-lowest p-2 shadow-xl">
+          <a class="rounded-lg px-3 py-2.5 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" href="/inicio">Inicio</a>
+          <a class="rounded-lg px-3 py-2.5 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" href="/apps">Aplicaciones</a>
+          <a class="rounded-lg px-3 py-2.5 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" href="/nosotros">Nosotros</a>
+          <a class="rounded-lg px-3 py-2.5 text-sm text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface" href="/inicio#enlaces-interes">Enlaces de Interés</a>
+        </nav>
+      </details>
+
       <!-- Botón Correo Zimbra -->
       <a class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary transition-all text-sm font-semibold" href="https://correo.hidroven.gob.ve" rel="noopener" target="_blank">
         <span class="material-symbols-outlined text-[18px]">mail</span>
