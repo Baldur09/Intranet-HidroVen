@@ -1,9 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const conexion = require('../conexion');
+const { obtenerTasaBCV } = require('../services/dolarService');
 const { verificarSesion, esAdmin } = require('../middlewares/authMiddleware');
 
-// Función reutilizable para consultar subdivisiones y enlaces activos de cada pantalla
 function renderizarVistaEnlaces(res, slug, vistaEjs) {
     const queryPantalla = `SELECT Id, nombre, slug FROM pantallas WHERE slug = ? AND estado = 'Activo' LIMIT 1`;
     conexion.query(queryPantalla, [slug], (err, pantallas) => {
@@ -100,7 +100,9 @@ function obtenerSubdivisionesActivasPorSlug(slug, callback) {
     });
 }
 
-router.get('/inicio', verificarSesion, (req, res) => {
+router.get('/inicio', verificarSesion, async (req, res) => {
+    const tasaBCV = await obtenerTasaBCV();
+
     const queryCarrusel = `
         SELECT Id AS id, titulo, ubicacion, imagen
         FROM carrusel
@@ -111,9 +113,9 @@ router.get('/inicio', verificarSesion, (req, res) => {
     conexion.query(queryCarrusel, (err, slides) => {
         if (err) {
             console.error('Error al cargar slides del carrusel:', err);
-            return res.render('inicio', { slides: [] });
+            return res.render('inicio', { slides: [], tasaBCV });
         }
-        res.render('inicio', { slides: slides || [] });
+        res.render('inicio', { slides: slides || [], tasaBCV });
     });
 });
 
@@ -182,8 +184,20 @@ router.get('/apps', verificarSesion, (req, res) => {
     });
 });
 
-router.get('/bancos', verificarSesion, (req, res) => {
-    renderizarVistaEnlaces(res, 'bancos', 'bancos');
+router.get('/bancos', verificarSesion, async (req, res) => {
+    const tasaBCV = await obtenerTasaBCV();
+
+    obtenerSubdivisionesActivasPorSlug('bancos', (err, pantalla, subdivisiones) => {
+        if (err) {
+            console.error('Error al cargar contenido de bancos:', err);
+            return res.redirect('/inicio');
+        }
+        res.render('bancos', {
+            pantalla,
+            subdivisiones: subdivisiones || [],
+            tasaBCV
+        });
+    });
 });
 
 router.get('/organismos', verificarSesion, (req, res) => {

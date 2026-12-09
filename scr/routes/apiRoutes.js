@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const conexion = require('../conexion');
+const { obtenerTasaBCV } = require('../services/dolarService');
 const { verificarSesion, esAdmin } = require('../middlewares/authMiddleware');
 const bcrypt = require('bcrypt');
 const multer = require('multer');

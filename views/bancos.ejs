@@ -23,7 +23,6 @@
 
       <!-- 2. Encabezado Corporativo Compacto y Sutil -->
       <section class="relative overflow-hidden rounded-xl bg-gradient-to-r from-primary to-primary-container text-on-primary px-5 py-4 sm:px-6 sm:py-5 shadow-sm">
-        <!-- Destello decorativo sutil -->
         <div class="absolute -right-8 -top-10 w-44 h-44 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
 
         <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -59,11 +58,64 @@
         </div>
       </section>
 
+      <!-- 2.5 Panel Informativo Tasa Oficial BCV -->
+      <% const bcv = typeof tasaBCV !== 'undefined' ? tasaBCV : { disponible: false, valor: null, valorFormateado: 'No disponible', fechaActualizacion: null }; %>
+      <section class="rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-xl <%= bcv.disponible ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-surface-container-low text-outline' %> flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" translate="no">currency_exchange</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-label-caps text-label-caps text-tertiary uppercase font-semibold">Referencia Cambiaria Oficial</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold <%= bcv.disponible ? 'bg-secondary-fixed/60 text-on-secondary-fixed' : 'bg-surface-container text-outline' %>">
+                <span class="w-1.5 h-1.5 rounded-full <%= bcv.disponible ? 'bg-secondary' : 'bg-outline' %>"></span>
+                <%= bcv.disponible ? 'Banco Central de Venezuela' : 'Sin conexión con API' %>
+              </span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-0.5">
+              <span class="font-headline-md text-[22px] font-bold <%= bcv.disponible ? 'text-primary' : 'text-on-surface-variant' %>">
+                Tasa BCV: <%= bcv.disponible ? 'Bs. ' + bcv.valorFormateado : 'No disponible' %>
+              </span>
+              <% if (bcv.disponible && bcv.fechaActualizacion) { %>
+                <span class="font-body-sm text-body-sm text-outline">
+                  Actualizado: <%= bcv.fechaActualizacion %>
+                </span>
+              <% } %>
+            </div>
+          </div>
+        </div>
+
+        <% if (bcv.disponible && bcv.valor) { %>
+          <!-- Conversor rápido USD -> Bs -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 bg-surface-container-low px-3.5 py-2.5 rounded-xl border border-outline-variant/25">
+            <label for="calc-usd-bcv" class="font-label-md text-label-md text-on-surface-variant font-semibold whitespace-nowrap">
+              Calcular USD:
+            </label>
+            <div class="relative w-28">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline font-bold text-xs">$</span>
+              <input
+                id="calc-usd-bcv"
+                type="number"
+                min="0"
+                step="0.01"
+                value="1"
+                data-tasa="<%= bcv.valor %>"
+                class="w-full h-9 pl-6 pr-2 rounded-lg bg-white border border-outline-variant/40 text-body-sm font-semibold text-on-surface focus:outline-none focus:border-primary"
+              />
+            </div>
+            <span class="text-outline font-bold">=</span>
+            <div id="resultado-bs-bcv" class="font-label-lg text-label-lg text-primary font-bold whitespace-nowrap">
+              Bs. <%= bcv.valorFormateado %>
+            </div>
+          </div>
+        <% } %>
+      </section>
+
       <!-- 3. Contenedor Dinámico de Subdivisiones y Enlaces -->
       <% const conEnlaces = subdivisiones.filter(s => s.enlaces && s.enlaces.length > 0); %>
 
       <% if (conEnlaces.length === 0) { %>
-        <!-- Estado vacío si aún no se cargan bancos -->
         <div class="bg-surface-container-lowest rounded-xl shadow-sm border border-surface-container-high p-10 text-center flex flex-col items-center gap-2.5">
           <div class="w-12 h-12 rounded-xl bg-primary-fixed/50 text-primary flex items-center justify-center">
             <span class="material-symbols-outlined text-[26px]" translate="no">account_balance</span>
@@ -104,11 +156,9 @@
                     data-titulo="<%= enlace.titulo.toLowerCase() %>"
                     class="tarjeta-enlace group relative overflow-hidden bg-surface-container-lowest rounded-xl p-4 border border-surface-container-high shadow-[0_2px_8px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_20px_-6px_rgba(0,97,148,0.15)] hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between gap-3.5"
                   >
-                    <!-- Línea superior de acento al hacer hover -->
                     <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-secondary scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
 
                     <div class="flex items-start justify-between gap-3">
-                      <!-- Contenedor del Logo Ampliado y Rígidamente Acotado -->
                       <div class="w-14 h-14 min-w-[3.5rem] min-h-[3.5rem] rounded-xl bg-surface-container-low border border-outline-variant/25 flex items-center justify-center p-2 flex-shrink-0 group-hover:bg-white transition-all overflow-hidden">
                         <img
                           src="<%= enlace.logo %>"
@@ -120,7 +170,6 @@
                         <span class="material-symbols-outlined text-primary text-[24px] hidden items-center justify-center w-full h-full" translate="no">account_balance</span>
                       </div>
 
-                      <!-- Botón circular de enlace externo -->
                       <span class="w-7 h-7 rounded-full bg-surface-container-low group-hover:bg-primary group-hover:text-on-primary text-tertiary flex items-center justify-center transition-colors shrink-0" translate="no">
                         <span class="material-symbols-outlined text-[15px]" translate="no">north_east</span>
                       </span>
@@ -160,9 +209,27 @@
   <div id="sidebar-overlay" class="hidden fixed inset-0 bg-transparent z-40 pointer-events-none" onclick="toggleSidebar()"></div>
   <script src="/Sidebar.js"></script>
 
-  <!-- Buscador instantáneo en cliente -->
+  <!-- Buscador instantáneo y conversor BCV en cliente -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const inputUsd = document.getElementById('calc-usd-bcv');
+      const salidaBs = document.getElementById('resultado-bs-bcv');
+      if (inputUsd && salidaBs) {
+        const tasa = Number(inputUsd.getAttribute('data-tasa')) || 0;
+        inputUsd.addEventListener('input', () => {
+          const montoUsd = parseFloat(inputUsd.value);
+          if (Number.isNaN(montoUsd) || montoUsd < 0) {
+            salidaBs.textContent = 'Bs. 0,00';
+            return;
+          }
+          const totalBs = montoUsd * tasa;
+          salidaBs.textContent = 'Bs. ' + totalBs.toLocaleString('es-VE', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+        });
+      }
+
       const inputBuscar = document.getElementById('buscador-portal');
       const bloques = document.querySelectorAll('.bloque-subdivision');
       const msgVacio = document.getElementById('sin-resultados-busqueda');
