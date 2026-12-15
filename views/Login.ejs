@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es" style=""><%- include('partials/head', { titulo: 'Iniciar sesion | Portal Intranet', shellType: 'web_blank', headStyles: 'styles/login' }) %>
+<html lang="es" translate="no" style=""><%- include('partials/head', { titulo: 'Iniciar sesion | Portal Intranet', shellType: 'web_blank', headStyles: 'styles/login' }) %>
 <body class="bg-background font-body-md text-on-surface min-h-screen flex flex-col justify-between selection:bg-primary-fixed selection:text-on-primary-fixed relative overflow-x-hidden">
 <!-- Fondo decorativo suave minimalista -->
 <div class="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-surface pointer-events-none -z-10"></div>
@@ -31,21 +31,21 @@
     <!-- Alerta Roja Mejorada -->
     <div id="mensajeError" role="alert" class="hidden flex items-start gap-3 p-3.5 rounded-xl bg-red-50/90 border border-red-200 border-l-4 border-l-red-600 text-left shadow-sm transition-all duration-200">
     <div class="p-1.5 rounded-lg bg-red-100 text-red-600 shrink-0 mt-0.5">
-        <span class="material-symbols-outlined text-[18px] block">block</span>
+        <span class="material-symbols-outlined notranslate text-[18px] block" translate="no">block</span>
     </div>
     <div class="flex-1 min-w-0">
         <p id="tituloError" class="text-xs font-bold text-red-900 leading-tight">Acceso restringido</p>
         <p id="textoError" class="text-[11.5px] font-medium text-red-700 mt-0.5 leading-snug"></p>
     </div>
     <button type="button" onclick="document.getElementById('mensajeError').classList.add('hidden')" class="text-red-400 hover:text-red-700 transition-colors p-0.5 rounded-lg" title="Cerrar aviso">
-        <span class="material-symbols-outlined text-[16px] block">close</span>
+        <span class="material-symbols-outlined notranslate text-[16px] block" translate="no">close</span>
     </button>
 </div>
         <!-- Campo Cédula -->
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="usuario">Cédula de Identidad</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">badge</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">badge</span>
                 <input autocomplete="username" class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm transition-all duration-150 outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="usuario" name="usuario" placeholder="Ej. 12345678" required type="text">
             </div>
         </div>
@@ -59,17 +59,17 @@
                 </button>
             </div>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">lock</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">lock</span>
                 <input autocomplete="current-password" class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm transition-all duration-150 outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="password" name="password" placeholder="••••••••••••" required type="password">
                 <button class="absolute right-3 p-1 rounded text-tertiary hover:text-on-surface transition-colors focus:outline-none" id="togglePassword" onclick="togglePasswordVisibility('password', 'eyeIcon')" title="Mostrar u ocultar contraseña" type="button">
-                    <span class="material-symbols-outlined text-[18px] block" id="eyeIcon">visibility</span>
+                    <span class="material-symbols-outlined notranslate text-[18px] block" id="eyeIcon" translate="no">visibility</span>
                 </button>
             </div>
         </div>
 
         <button class="w-full mt-2 py-3 px-4 rounded-lg bg-primary hover:bg-[#005691] text-on-primary font-label-lg text-sm font-semibold flex items-center justify-center gap-2 shadow-sm hover:shadow-md transition-all duration-200 active:scale-[0.99]" id="btnSubmit" type="submit">
             <span>Iniciar Sesión</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <span class="material-symbols-outlined notranslate text-[18px]" translate="no">arrow_forward</span>
         </button>
     </form>
 </div>
@@ -79,7 +79,7 @@
     <div class="text-center mb-4">
         <h1 class="font-headline-md text-xl font-bold text-on-surface tracking-tight">Actualización Requerida</h1>
         <p class="font-body-sm text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200 mt-2">
-            <strong>Primer ingreso detectado:</strong> Por seguridad, debe establecer una contraseña personal antes de continuar.
+            <strong>Primer ingreso detectado:</strong> Por seguridad, debe establecer una contraseña personal de <strong>mínimo 8 caracteres y al menos 1 carácter especial</strong> (ej. !@#$%&*._-) antes de continuar.
         </p>
     </div>
 
@@ -93,23 +93,24 @@
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="nuevaPassword">Nueva Contraseña</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">lock_reset</span>
-                <input class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="nuevaPassword" placeholder="Mínimo 8 caracteres" required minlength="8" type="password">
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">lock_reset</span>
+                <input class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="nuevaPassword" placeholder="8 caracteres y 1 carácter especial" required minlength="8" type="password">
             </div>
+            <p class="text-[11px] text-tertiary">Debe tener al menos 8 caracteres y un carácter especial (ej. !, @, #, $, %, &amp;, *, ., _, -).</p>
         </div>
 
         <!-- Confirmar Contraseña -->
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="confirmarPassword">Confirmar Nueva Contraseña</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">lock_reset</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">lock_reset</span>
                 <input class="w-full pl-10 pr-10 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="confirmarPassword" placeholder="Repite tu contraseña" required minlength="8" type="password">
             </div>
         </div>
 
         <button class="w-full mt-2 py-3 px-4 rounded-lg bg-primary hover:bg-[#005691] text-on-primary font-label-lg text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" id="btnSubmitCambio" type="submit">
             <span>Guardar y Acceder</span>
-            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <span class="material-symbols-outlined notranslate text-[18px]" translate="no">check_circle</span>
         </button>
     </form>
 </div>
@@ -132,7 +133,7 @@
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="recCedula">Cédula de Identidad</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">badge</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">badge</span>
                 <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recCedula" placeholder="Ej. 12345678" required type="text">
             </div>
         </div>
@@ -140,14 +141,14 @@
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="recUltimos4">Últimos 4 dígitos del teléfono</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">phone_iphone</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">phone_iphone</span>
                 <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recUltimos4" placeholder="Ej. 3636" maxlength="4" minlength="4" required type="text" inputmode="numeric">
             </div>
         </div>
 
         <button class="w-full py-3 px-4 rounded-lg bg-primary hover:bg-[#005691] text-on-primary font-label-lg text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" id="btnRecPaso1" type="submit">
             <span>Continuar</span>
-            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            <span class="material-symbols-outlined notranslate text-[18px]" translate="no">arrow_forward</span>
         </button>
     </form>
 
@@ -156,14 +157,14 @@
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="recCorreoNuevo">Correo electrónico para recibir el código</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">mail</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">mail</span>
                 <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recCorreoNuevo" placeholder="correo@ejemplo.com" required type="email">
             </div>
         </div>
 
         <button class="w-full py-3 px-4 rounded-lg bg-primary hover:bg-[#005691] text-on-primary font-label-lg text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" id="btnRecCorreoNuevo" type="submit">
             <span>Enviar Código de 6 Dígitos</span>
-            <span class="material-symbols-outlined text-[18px]">send</span>
+            <span class="material-symbols-outlined notranslate text-[18px]" translate="no">send</span>
         </button>
     </form>
 
@@ -172,14 +173,14 @@
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="recCodigo">Código de 6 dígitos</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">pin</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">pin</span>
                 <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm tracking-[0.25em] font-semibold outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recCodigo" placeholder="000000" maxlength="6" minlength="6" required type="text" inputmode="numeric">
             </div>
         </div>
 
         <button class="w-full py-3 px-4 rounded-lg bg-primary hover:bg-[#005691] text-on-primary font-label-lg text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" id="btnRecCodigo" type="submit">
             <span>Verificar Código</span>
-            <span class="material-symbols-outlined text-[18px]">verified</span>
+            <span class="material-symbols-outlined notranslate text-[18px]" translate="no">verified</span>
         </button>
     </form>
 
@@ -188,22 +189,23 @@
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="recNuevaPassword">Nueva Contraseña</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">lock_reset</span>
-                <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recNuevaPassword" placeholder="Mínimo 8 caracteres" minlength="8" required type="password">
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">lock_reset</span>
+                <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recNuevaPassword" placeholder="8 caracteres y 1 carácter especial" minlength="8" required type="password">
             </div>
+            <p class="text-[11px] text-tertiary">Mínimo 8 caracteres y al menos 1 carácter especial (ej. !, @, #, $, %, &amp;, *, ., _, -).</p>
         </div>
 
         <div class="space-y-1.5">
             <label class="block font-label-md text-xs font-semibold text-on-surface" for="recConfirmarPassword">Confirmar Nueva Contraseña</label>
             <div class="relative flex items-center">
-                <span class="material-symbols-outlined absolute left-3.5 text-tertiary text-[18px] pointer-events-none">lock_reset</span>
+                <span class="material-symbols-outlined notranslate absolute left-3.5 text-tertiary text-[18px] pointer-events-none" translate="no">lock_reset</span>
                 <input class="w-full pl-10 pr-4 py-2.5 rounded-lg bg-surface-container-low border border-transparent text-on-surface placeholder:text-outline/70 font-body-sm text-sm outline-none focus:bg-surface-container-lowest focus:border-primary focus:ring-2 focus:ring-primary/20" id="recConfirmarPassword" placeholder="Repite tu contraseña" minlength="8" required type="password">
             </div>
         </div>
 
         <button class="w-full py-3 px-4 rounded-lg bg-primary hover:bg-[#005691] text-on-primary font-label-lg text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition-all" id="btnRecNuevaClave" type="submit">
             <span>Restablecer Contraseña</span>
-            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+            <span class="material-symbols-outlined notranslate text-[18px]" translate="no">check_circle</span>
         </button>
     </form>
 
@@ -226,6 +228,17 @@
 </footer>
 
 <script>
+    // Valida mínimo 8 caracteres y al menos 1 carácter especial
+    function validarClaveSegura(clave) {
+        if (typeof clave !== 'string' || clave.length < 8) {
+            return 'La contraseña debe tener al menos 8 caracteres.';
+        }
+        if (!/[^A-Za-z0-9]/.test(clave)) {
+            return 'La contraseña debe incluir al menos 1 carácter especial (ej. !@#$%&*._-).';
+        }
+        return null;
+    }
+
     // Función para alternar visibilidad de contraseñas
     function togglePasswordVisibility(inputId, iconId) {
         const input = document.getElementById(inputId);
@@ -271,7 +284,7 @@
         divError.classList.add('hidden');
         const originalText = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Verificando...</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined notranslate animate-spin text-[18px]" translate="no">sync</span><span>Verificando...</span>';
 
         try {
             const respuesta = await fetch('/login', {
@@ -315,6 +328,13 @@
         divError.classList.add('hidden');
         divExito.classList.add('hidden');
 
+        const errorClave = validarClaveSegura(nuevaPassword);
+        if (errorClave) {
+            divError.textContent = errorClave;
+            divError.classList.remove('hidden');
+            return;
+        }
+
         if (nuevaPassword !== confirmarPassword) {
             divError.textContent = 'Las nuevas contraseñas no coinciden.';
             divError.classList.remove('hidden');
@@ -322,7 +342,7 @@
         }
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Guardando...</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined notranslate animate-spin text-[18px]" translate="no">sync</span><span>Guardando...</span>';
 
         try {
             const respuesta = await fetch('/api/actualizar-clave-inicial', {
@@ -342,14 +362,14 @@
                 divError.textContent = resultado.message;
                 divError.classList.remove('hidden');
                 btn.disabled = false;
-                btn.innerHTML = '<span>Guardar y Acceder</span><span class="material-symbols-outlined text-[18px]">check_circle</span>';
+                btn.innerHTML = '<span>Guardar y Acceder</span><span class="material-symbols-outlined notranslate text-[18px]" translate="no">check_circle</span>';
             }
         } catch (error) {
             console.error(error);
             divError.textContent = 'Error de conexión con el servidor.';
             divError.classList.remove('hidden');
             btn.disabled = false;
-            btn.innerHTML = '<span>Guardar y Acceder</span><span class="material-symbols-outlined text-[18px]">check_circle</span>';
+            btn.innerHTML = '<span>Guardar y Acceder</span><span class="material-symbols-outlined notranslate text-[18px]" translate="no">check_circle</span>';
         }
     });
 
@@ -416,7 +436,7 @@
         const textoOriginal = btn.innerHTML;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Verificando...</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined notranslate animate-spin text-[18px]" translate="no">sync</span><span>Verificando...</span>';
 
         try {
             const resp = await fetch('/recuperar/solicitar', {
@@ -469,7 +489,7 @@
         const textoOriginal = btn.innerHTML;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Enviando...</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined notranslate animate-spin text-[18px]" translate="no">sync</span><span>Enviando...</span>';
 
         try {
             const resp = await fetch('/recuperar/correo-nuevo', {
@@ -513,7 +533,7 @@
         const textoOriginal = btn.innerHTML;
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Validando...</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined notranslate animate-spin text-[18px]" translate="no">sync</span><span>Validando...</span>';
 
         try {
             const resp = await fetch('/recuperar/verificar-codigo', {
@@ -531,7 +551,7 @@
                 errRec.classList.remove('hidden');
             } else {
                 estadoRecuperacion.codigo = codigo;
-                subRec.textContent = 'Establece tu nueva contraseña';
+                subRec.textContent = 'Establece tu nueva contraseña (mín. 8 caracteres y 1 carácter especial)';
                 infoRec.textContent = data.message;
                 infoRec.classList.remove('hidden');
                 mostrarPasoRecuperar('nuevaClave');
@@ -554,6 +574,13 @@
         const nuevaPassword = document.getElementById('recNuevaPassword').value;
         const confirmarPassword = document.getElementById('recConfirmarPassword').value;
 
+        const errorClave = validarClaveSegura(nuevaPassword);
+        if (errorClave) {
+            errRec.textContent = errorClave;
+            errRec.classList.remove('hidden');
+            return;
+        }
+
         if (nuevaPassword !== confirmarPassword) {
             errRec.textContent = 'Las contraseñas no coinciden.';
             errRec.classList.remove('hidden');
@@ -563,7 +590,7 @@
         const btn = document.getElementById('btnRecNuevaClave');
         const textoOriginal = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = '<span class="material-symbols-outlined animate-spin text-[18px]">sync</span><span>Guardando...</span>';
+        btn.innerHTML = '<span class="material-symbols-outlined notranslate animate-spin text-[18px]" translate="no">sync</span><span>Guardando...</span>';
 
         try {
             const resp = await fetch('/recuperar/restablecer', {

@@ -1,15 +1,13 @@
 const mysql = require('mysql2');
 require('dotenv').config();
 
-// Creamos la conexión usando los datos locales de XAMPP
 const conexion = mysql.createConnection({
-    host: 'localhost',
-    user: 'root',
-    password: '', // Por defecto en XAMPP viene sin contraseña, así que se deja vacío
-    database: 'intranet_hidroven' // El nombre exacto de tu base de datos
+    host: process.env.DB_HOST || 'localhost',
+    user: process.env.DB_USER || 'root',
+    password: process.env.DB_PASSWORD !== undefined ? process.env.DB_PASSWORD : '',
+    database: process.env.DB_NAME || 'intranet_hidroven'
 });
 
-// Verificamos si la conexión funciona
 conexion.connect((error) => {
     if (error) {
         console.error('Error al conectar a la base de datos:', error);

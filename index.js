@@ -1,16 +1,23 @@
+require('dotenv').config();
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
+
+if (process.env.TRUST_PROXY === 'true') {
+    app.set('trust proxy', 1);
+}
 
 // 1. Configuración de Sesiones
 app.use(session({
-    secret: 'hidroven_intranet_secreto_seguro',
+    secret: process.env.SESSION_SECRET || 'hidroven_intranet_secreto_seguro',
     resave: false,
     saveUninitialized: false,
-    cookie: { secure: false }
+    cookie: {
+        secure: process.env.COOKIE_SECURE === 'true' ? true : 'auto'
+    }
 }));
 
 // 2. Middleware global para inyectar el usuario en las vistas EJS
