@@ -30,14 +30,14 @@
                 Dashboard Administrativo
               </h1>
               <p class="font-body-lg text-body-lg text-on-surface-variant mt-1 max-w-3xl">
-                Gestión centralizada de módulos de contenido, usuarios y enlaces de la Intranet HidroVen.
+                Gestión centralizada de módulos de contenido, usuarios, departamentos y enlaces de la Intranet HidroVen.
               </p>
             </div>
           </div>
         </div>
 
-        <!-- 3 Core Administrative Module Cards Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter mb-space-xl">
+        <!-- 4 Core Administrative Module Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-space-xl">
           <!-- Módulo 1: Usuarios -->
           <div class="group relative flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div class="absolute top-0 left-0 right-0 h-1 bg-primary rounded-t-xl opacity-90"></div>
@@ -74,7 +74,43 @@
             </a>
           </div>
 
-          <!-- Módulo 2: Enlaces -->
+          <!-- Módulo 2: Departamentos -->
+          <div class="group relative flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
+            <div class="absolute top-0 left-0 right-0 h-1 bg-primary-container rounded-t-xl opacity-90"></div>
+            <div>
+              <div class="flex items-center justify-between gap-space-sm mb-space-md">
+                <div class="w-14 h-14 rounded-xl bg-primary-fixed flex items-center justify-center text-primary group-hover:scale-105 transition-transform duration-300">
+                  <span class="material-symbols-outlined text-[28px]" style="font-variation-settings: &quot;FILL&quot; 1;">apartment</span>
+                </div>
+              </div>
+              <h2 class="font-headline-md text-headline-md text-on-surface font-bold mb-space-xs">
+                Departamentos
+              </h2>
+              <p class="font-body-md text-body-md text-on-surface-variant mb-space-lg leading-relaxed">
+                Administración de gerencias, dependencias y extensiones telefónicas internas reflejadas en el directorio y asignación de personal.
+              </p>
+              <div class="p-space-md bg-surface-container-low rounded-lg mb-space-lg flex items-center justify-between">
+                <div>
+                  <span class="block font-label-caps text-label-caps text-tertiary uppercase font-semibold">Dependencias</span>
+                  <div class="flex items-baseline gap-1.5 mt-0.5">
+                    <span class="font-headline-lg text-headline-lg text-primary font-bold" id="dashboard-departamentos-count">
+                      <%= (typeof departamentosActivos !== 'undefined' ? Number(departamentosActivos) : 0).toLocaleString('es-VE') %>
+                    </span>
+                    <span class="font-label-md text-label-md text-on-surface-variant font-medium">activos</span>
+                  </div>
+                </div>
+                <div class="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+                  <span class="material-symbols-outlined text-[20px]">call</span>
+                </div>
+              </div>
+            </div>
+            <a class="w-full inline-flex items-center justify-center gap-2 py-3 px-space-md bg-primary text-on-primary font-label-lg text-label-lg rounded-lg shadow-sm hover:bg-primary-container hover:text-on-primary-container transition-all" href="/gestion-departamentos">
+              <span>Gestionar Departamentos</span>
+              <span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+            </a>
+          </div>
+
+          <!-- Módulo 3: Enlaces -->
           <div class="group relative flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div class="absolute top-0 left-0 right-0 h-1 bg-secondary rounded-t-xl opacity-90"></div>
             <div>
@@ -110,7 +146,7 @@
             </a>
           </div>
 
-          <!-- Módulo 3: Carrusel de Fotos -->
+          <!-- Módulo 4: Carrusel de Fotos -->
           <div class="group relative flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-sm hover:shadow-md transition-all duration-300 transform hover:-translate-y-1">
             <div class="absolute top-0 left-0 right-0 h-1 bg-primary-container rounded-t-xl opacity-90"></div>
             <div>

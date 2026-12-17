@@ -26,6 +26,11 @@
     }, 3500);
   }
 
+  function esLogoSubidoGuardado(urlLogo) {
+    if (!urlLogo || typeof urlLogo !== 'string') return false;
+    return urlLogo.startsWith('/images/logos/') || urlLogo.includes('res.cloudinary.com/');
+  }
+
   function extraerDominioBase(hostname) {
     const limpio = hostname.replace(/^www\./i, '');
     const partes = limpio.split('.');
@@ -175,12 +180,12 @@
       return;
     }
 
-    // 2. URL manual, logo local guardado o logo automático con respaldo
+    // 2. URL manual, logo guardado (local o Cloudinary) o logo automático con respaldo
     let srcFinal = '';
     let fallbackUrl = '';
     if (logoManual) {
       srcFinal = logoManual;
-    } else if (logoActual && logoActual.startsWith('/images/logos/')) {
+    } else if (esLogoSubidoGuardado(logoActual)) {
       srcFinal = logoActual;
     } else if (urlSitio) {
       try {
@@ -220,7 +225,7 @@
   btnQuitarArchivo?.addEventListener('click', () => {
     if (inputArchivo) inputArchivo.value = '';
     const inputLogoActual = document.getElementById('enlace-logo-actual');
-    if (inputLogoActual && inputLogoActual.value.startsWith('/images/logos/')) {
+    if (inputLogoActual && esLogoSubidoGuardado(inputLogoActual.value)) {
       inputLogoActual.value = '';
     }
     if (spanNombreArchivo) spanNombreArchivo.textContent = '';
@@ -321,7 +326,7 @@
     }
   });
 
-  // ================= GUARDAR / EDITAR ENLACE (FORMDATA + MULTER) =================
+  // ================= GUARDAR / EDITAR ENLACE (FORMDATA + CLOUDINARY) =================
   document.getElementById('form-enlace')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const idEditar = document.getElementById('enlace-id-editar').value;
@@ -479,8 +484,8 @@
       document.getElementById('input-enlace-url').value = enlace.url;
 
       if (inputArchivo) inputArchivo.value = '';
-      if (enlace.logo.startsWith('/images/logos/')) {
-        if (spanNombreArchivo) spanNombreArchivo.textContent = 'Imagen local guardada';
+      if (esLogoSubidoGuardado(enlace.logo)) {
+        if (spanNombreArchivo) spanNombreArchivo.textContent = 'Imagen subida guardada';
         btnQuitarArchivo?.classList.remove('hidden');
         document.getElementById('input-enlace-logo').value = '';
       } else {

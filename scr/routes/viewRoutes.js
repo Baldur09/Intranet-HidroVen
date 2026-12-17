@@ -113,9 +113,9 @@ router.get('/inicio', verificarSesion, async (req, res) => {
     conexion.query(queryCarrusel, (err, slides) => {
         if (err) {
             console.error('Error al cargar slides del carrusel:', err);
-            return res.render('inicio', { slides: [], tasaBCV });
+            return res.render('Inicio', { slides: [], tasaBCV });
         }
-        res.render('inicio', { slides: slides || [], tasaBCV });
+        res.render('Inicio', { slides: slides || [], tasaBCV });
     });
 });
 
@@ -124,6 +124,7 @@ router.get('/dashboard', verificarSesion, esAdmin, (req, res) => {
     const queryUsuariosActivos = `SELECT COUNT(*) AS total FROM usuario WHERE estado = 'Activo'`;
     const queryEnlacesActivos = `SELECT COUNT(*) AS total FROM enlaces WHERE estado = 'Activo'`;
     const queryCarruselActivos = `SELECT COUNT(*) AS total FROM carrusel WHERE estado = 'Activo'`;
+    const queryDepartamentosActivos = `SELECT COUNT(*) AS total FROM departamentos WHERE estado = 'Activo'`;
 
     conexion.query(queryUsuariosActivos, (errUsr, resUsr) => {
         if (errUsr) {
@@ -149,10 +150,20 @@ router.get('/dashboard', verificarSesion, esAdmin, (req, res) => {
                     ? Number(resCar[0].total) || 0
                     : 0;
 
-                res.render('dashboard', {
-                    usuariosActivos,
-                    enlacesActivos,
-                    carruselActivos
+                conexion.query(queryDepartamentosActivos, (errDep, resDep) => {
+                    if (errDep) {
+                        console.error('Error al obtener conteo de departamentos activos:', errDep);
+                    }
+                    const departamentosActivos = (!errDep && resDep && resDep.length > 0)
+                        ? Number(resDep[0].total) || 0
+                        : 0;
+
+                    res.render('dashboard', {
+                        usuariosActivos,
+                        enlacesActivos,
+                        carruselActivos,
+                        departamentosActivos
+                    });
                 });
             });
         });
@@ -169,6 +180,10 @@ router.get('/usuarios', verificarSesion, esAdmin, (req, res) => {
 
 router.get('/gestion-enlaces', verificarSesion, esAdmin, (req, res) => {
     res.render('gestion-enlaces');
+});
+
+router.get('/gestion-departamentos', verificarSesion, esAdmin, (req, res) => {
+    res.render('gestion-departamentos');
 });
 
 // Rutas para ambos roles (Administrador y Empleado)
@@ -214,7 +229,20 @@ router.get('/nosotros', verificarSesion, (req, res) => {
 });
 
 router.get('/directorio', verificarSesion, (req, res) => {
-    res.render('directorio');
+    const query = `
+        SELECT Id, nombre, extension
+        FROM departamentos
+        WHERE estado = 'Activo'
+        ORDER BY (extension IS NULL OR TRIM(extension) = ''), CAST(extension AS UNSIGNED), extension ASC, nombre ASC
+    `;
+
+    conexion.query(query, (err, results) => {
+        if (err) {
+            console.error('Error al cargar directorio telefónico:', err);
+            return res.render('directorio', { departamentos: [] });
+        }
+        res.render('directorio', { departamentos: results || [] });
+    });
 });
 
 router.get('/perfil', verificarSesion, (req, res) => {

@@ -4,7 +4,7 @@
   <div class="flex items-center justify-between pb-3 border-b border-slate-100 shrink-0">
     <div class="flex items-center gap-2.5">
       <div class="h-10 w-auto flex items-center justify-center p-1.5 rounded-lg bg-slate-50 border border-slate-200/60 shadow-sm">
-        <img src="/images/Logo_Hidroven_nuevo.png" alt="HidroVen" class="h-8 w-auto object-contain">
+        <img src="https://res.cloudinary.com/tykhsch7/image/upload/v1797429884/intranet_hidroven/institucional/jaqpjl8vc50djzgo8exo.png" alt="HidroVen" class="h-8 w-auto object-contain">
       </div>
       <span class="font-headline-sm text-base font-bold tracking-wide text-slate-900">Menú</span>
     </div>
@@ -15,36 +15,40 @@
 
   <!-- Navigation Links (con scroll) -->
   <div class="flex flex-col space-y-2 pt-1 overflow-y-auto flex-1 pr-1">
+    <!-- Dashboard primero, SOLO para Administrador -->
+    <% if (user && user.rol === 'Administrador') { %>
+      <a id="nav-dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/dashboard">
+        <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">grid_view</span>
+        <span class="truncate">Dashboard</span>
+      </a>
+    <% } %>
+
     <!-- Visible para TODOS (Administrador y Empleado) -->
     <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/perfil">
-      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">person</span>
+      <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">person</span>
       <span class="truncate">Mi perfil</span>
     </a>
     <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/directorio">
-      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">call</span>
+      <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">call</span>
       <span class="truncate">Directorio Telefónico</span>
     </a>
     <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/bancos">
-      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">account_balance</span>
+      <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">account_balance</span>
       <span class="truncate">Bancos</span>
     </a>
     <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/organismos" title="Organismos Gubernamentales">
-      <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">assured_workload</span>
+      <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">assured_workload</span>
       <span class="truncate">Org. Gubernamentales</span>
     </a>
 
-    <!-- Visible SOLO para Administrador -->
+    <!-- Resto de opciones SOLO para Administrador -->
     <% if (user && user.rol === 'Administrador') { %>
-      <a id="nav-dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/dashboard">
-        <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">grid_view</span>
-        <span class="truncate">Dashboard</span>
-      </a>
       <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/usuarios">
-        <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">manage_accounts</span>
+        <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">manage_accounts</span>
         <span class="truncate">Gestión de Usuarios</span>
       </a>
       <a class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 font-medium text-[14px] transition-all shrink-0" href="/gestion-enlaces">
-        <span class="material-symbols-outlined text-[20px] text-slate-500" translate="no">add_link</span>
+        <span class="material-symbols-outlined notranslate text-[20px] text-slate-500" translate="no">add_link</span>
         <span class="truncate">Gestión de Enlaces</span>
       </a>
     <% } %>
@@ -53,7 +57,7 @@
   <!-- Logout Button (fijo abajo) -->
   <div class="pt-3 border-t border-slate-100 shrink-0">
     <a href="/logout" class="w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 transition-all text-[13.5px] font-semibold border border-red-200/60 no-underline">
-      <span class="material-symbols-outlined text-[17px] text-red-600" translate="no">logout</span>
+      <span class="material-symbols-outlined notranslate text-[17px] text-red-600" translate="no">logout</span>
       <span>Cerrar Sesión</span>
     </a>
   </div>

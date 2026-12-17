@@ -15,7 +15,7 @@ router.get('/', (req, res) => {
 
 router.get('/login', (req, res) => {
     if (req.session.user) return res.redirect('/inicio');
-    res.render('login');
+    res.render('Login');
 });
 
 router.post('/login', loginUsuario);

@@ -77,7 +77,7 @@
     if (!previewImg) return;
 
     if (url) {
-      previewImg.style.backgroundImage = `url("${url}")`;
+      previewImg.style.backgroundImage = `url("${encodeURI(url)}")`;
       previewPlaceholder?.classList.add('hidden');
     } else if (!inputArchivo?.files?.[0]) {
       previewImg.style.backgroundImage = '';
@@ -142,7 +142,7 @@
     if (e.target === modalCarrusel) cerrarModal(modalCarrusel);
   });
 
-  // ================= GUARDAR / EDITAR FOTO =================
+  // ================= GUARDAR / EDITAR FOTO (FORMDATA + CLOUDINARY) =================
   formCarrusel?.addEventListener('submit', async (e) => {
     e.preventDefault();
 

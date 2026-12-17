@@ -12,6 +12,16 @@
     return soloNumeros.replace(/\d{1,3}(?=(\d{3})+(?!\d))/g, '$&.');
   }
 
+  function obtenerNombreDepartamento(usuario) {
+    return (usuario && (usuario.departamento || usuario.gerencia)) || 'Sin Departamento';
+  }
+
+  function obtenerIdDepartamento(usuario) {
+    if (!usuario) return '';
+    const val = usuario.id_departamento ?? usuario.id_gerencia;
+    return val !== undefined && val !== null ? String(val) : '';
+  }
+
   function mostrarErrorModal(boxId, textId, mensaje) {
     const box = document.getElementById(boxId);
     const texto = document.getElementById(textId);
@@ -118,7 +128,7 @@
     if (!id_gerencia) {
       return {
         ok: false,
-        message: 'Debe seleccionar una Gerencia / Departamento.',
+        message: 'Debe seleccionar un Departamento.',
         fieldId: `${prefijoIds}gerencia`
       };
     }
@@ -206,35 +216,37 @@
     }
   }
 
-  async function cargarGerencias() {
+  async function cargarDepartamentos() {
     try {
-      const respuesta = await fetch('/api/gerencias');
+      const respuesta = await fetch('/api/departamentos');
       const data = await respuesta.json();
 
       if (!respuesta.ok || !data.success) {
-        throw new Error(data.message || 'No se pudieron cargar las gerencias.');
+        throw new Error(data.message || 'No se pudieron cargar los departamentos.');
       }
+
+      const listaDepartamentos = data.departamentos || data.gerencias || [];
 
       ['select-gerencia', 'editar-gerencia'].forEach(idSelect => {
         const select = document.getElementById(idSelect);
         if (select) {
-          select.replaceChildren(new Option('Seleccione Gerencia...', ''));
-          data.gerencias.forEach(gerencia => {
-            select.add(new Option(gerencia.nombre, gerencia.Id));
+          select.replaceChildren(new Option('Seleccione Departamento...', ''));
+          listaDepartamentos.forEach(depto => {
+            select.add(new Option(depto.nombre, depto.Id));
           });
         }
       });
 
       const filtroGerencia = document.getElementById('filtro-gerencia');
       if (filtroGerencia) {
-        filtroGerencia.replaceChildren(new Option('Todas las Gerencias', 'todas'));
-        data.gerencias.forEach(gerencia => {
-          filtroGerencia.add(new Option(gerencia.nombre, gerencia.nombre));
+        filtroGerencia.replaceChildren(new Option('Todos los Departamentos', 'todas'));
+        listaDepartamentos.forEach(depto => {
+          filtroGerencia.add(new Option(depto.nombre, depto.nombre));
         });
       }
     } catch (error) {
-      console.error('Error al cargar gerencias:', error);
-      mostrarToast('No se pudieron cargar las gerencias disponibles.', 'error');
+      console.error('Error al cargar departamentos:', error);
+      mostrarToast('No se pudieron cargar los departamentos disponibles.', 'error');
     }
   }
 
@@ -272,7 +284,7 @@
 
   cargarRoles();
   cargarUsuariosBD();
-  cargarGerencias();
+  cargarDepartamentos();
 
   function actualizarKPIs(lista) {
     const totalUsuarios = document.getElementById('kpi-total-usuarios');
@@ -322,9 +334,10 @@
       const esActivo = u.estado === 'Activo';
       const cedulaFormateada = formatearCedula(u.cedula);
       const correoMostrar = u.correo ? u.correo : 'Sin correo registrado';
+      const nombreDepto = obtenerNombreDepartamento(u);
 
       return `
-        <tr class="hover:bg-surface-container-low/50 transition-colors group ${!esActivo ? 'opacity-85' : ''}" data-cedula="${u.cedula}" data-correo="${u.correo || ''}" data-estado="${u.estado}" data-gerencia="${u.gerencia}" data-id="${u.id}" data-nombre="${nombreCompleto}" data-rol="${u.rol}">
+        <tr class="hover:bg-surface-container-low/50 transition-colors group ${!esActivo ? 'opacity-85' : ''}" data-cedula="${u.cedula}" data-correo="${u.correo || ''}" data-estado="${u.estado}" data-gerencia="${nombreDepto}" data-id="${u.id}" data-nombre="${nombreCompleto}" data-rol="${u.rol}">
           <td class="py-4 px-4">
             <div class="flex items-center gap-3">
               <div class="w-10 h-10 rounded-full bg-primary-fixed text-primary font-headline-sm text-headline-sm flex items-center justify-center font-bold flex-shrink-0">
@@ -338,7 +351,7 @@
           </td>
           <td class="py-4 px-4 font-mono text-on-surface usuario-cedula">${cedulaFormateada}</td>
           <td class="py-4 px-4">
-            <span class="inline-flex items-center gap-1.5 text-on-surface usuario-gerencia"><span>${u.gerencia}</span></span>
+            <span class="inline-flex items-center gap-1.5 text-on-surface usuario-gerencia"><span>${nombreDepto}</span></span>
           </td>
           <td class="py-4 px-4">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-label-caps font-label-caps bg-primary text-on-primary usuario-rol-badge">
@@ -510,6 +523,7 @@
         cedula: cedulaLimpia,
         correo,
         telefono: validacion.telefonoLimpio,
+        id_departamento: Number(id_gerencia),
         id_gerencia: Number(id_gerencia),
         id_rol: Number(id_rol),
         password
@@ -679,8 +693,9 @@
       iconoTogglePasswordEditar.textContent = 'visibility';
     }
 
-    if (document.getElementById('editar-gerencia')) {
-      document.getElementById('editar-gerencia').value = usuario.id_gerencia || '';
+    const selectDeptoEditar = document.getElementById('editar-gerencia');
+    if (selectDeptoEditar) {
+      selectDeptoEditar.value = obtenerIdDepartamento(usuario);
     }
 
     if (document.getElementById('editar-rol')) {
@@ -722,7 +737,7 @@
           <button type="button" class="w-full text-left p-2.5 hover:bg-surface-container-low transition-colors flex items-center justify-between border-b border-surface-container last:border-0 item-coincidencia-editar" data-id="${u.id}">
             <div>
               <span class="font-label-lg text-label-lg text-on-surface block">${u.nombres} ${u.apellidos}</span>
-              <span class="text-body-sm text-outline">${formatearCedula(u.cedula)} • ${u.gerencia || ''}</span>
+              <span class="text-body-sm text-outline">${formatearCedula(u.cedula)} • ${obtenerNombreDepartamento(u)}</span>
             </div>
           </button>
         `).join('');
@@ -807,6 +822,7 @@
         cedula: cedulaLimpia,
         correo,
         telefono: validacion.telefonoLimpio,
+        id_departamento: Number(id_gerencia),
         id_gerencia: Number(id_gerencia),
         id_rol: Number(id_rol),
         estado
@@ -868,7 +884,7 @@
     if (elAvatar) elAvatar.textContent = iniciales;
     if (elNombre) elNombre.textContent = `${usuario.nombres} ${usuario.apellidos}`;
     if (elCedula) elCedula.textContent = formatearCedula(usuario.cedula);
-    if (elGerencia) elGerencia.textContent = usuario.gerencia || 'Sin Gerencia';
+    if (elGerencia) elGerencia.textContent = obtenerNombreDepartamento(usuario);
     if (elCorreo) elCorreo.textContent = usuario.correo || 'Sin correo registrado';
 
     if (inputBuscadorBaja) inputBuscadorBaja.value = `${usuario.nombres} ${usuario.apellidos}`;
@@ -934,7 +950,7 @@
           <button type="button" class="w-full text-left p-2.5 hover:bg-surface-container-low transition-colors flex items-center justify-between border-b border-surface-container last:border-0 item-coincidencia-baja" data-id="${u.id}">
             <div>
               <span class="font-label-lg text-label-lg text-on-surface block">${u.nombres} ${u.apellidos}</span>
-              <span class="text-body-sm text-outline">Cédula: ${formatearCedula(u.cedula)} • ${u.gerencia || ''}</span>
+              <span class="text-body-sm text-outline">Cédula: ${formatearCedula(u.cedula)} • ${obtenerNombreDepartamento(u)}</span>
             </div>
           </button>
         `).join('');
@@ -1031,7 +1047,7 @@
       const nombreCompleto = `${u.nombres} ${u.apellidos}`.toLowerCase();
       const cedulaStr = String(u.cedula || '').toLowerCase();
       const correoStr = (u.correo || '').toLowerCase();
-      const gerenciaStr = (u.gerencia || '').toLowerCase();
+      const gerenciaStr = obtenerNombreDepartamento(u).toLowerCase();
       const rolStr = (u.rol || '').toLowerCase();
       const estadoStr = (u.estado || '').toLowerCase();
 
