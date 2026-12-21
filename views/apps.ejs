@@ -122,9 +122,6 @@
                 <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                   SIA - Sistema Integrado Administrativo
                 </h3>
-                <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
-                  192.168.253.12/sia
-                </p>
               </div>
 
               <!-- Menú Desplegable de Módulos SIA -->
@@ -206,9 +203,6 @@
                 <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                   SISCOM
                 </h3>
-                <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
-                  192.168.253.25/siscom
-                </p>
               </div>
             </a>
 
@@ -216,15 +210,6 @@
             <% if (subAdmin && subAdmin.enlaces) { %>
               <% subAdmin.enlaces.forEach(enlace => {
                    const esRutaInterna = (enlace.url || '').startsWith('/');
-                   let destinoLimpio = enlace.url;
-                   if (esRutaInterna) {
-                     destinoLimpio = `Intranet ${enlace.url}`;
-                   } else {
-                     try {
-                       const u = new URL(enlace.url);
-                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                     } catch (e) {}
-                   }
               %>
                 <a
                   href="<%= enlace.url %>"
@@ -256,9 +241,6 @@
                     <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       <%= enlace.titulo %>
                     </h3>
-                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
-                      <%= destinoLimpio %>
-                    </p>
                   </div>
                 </a>
               <% }) %>
@@ -285,15 +267,6 @@
             <% if (subTrab && subTrab.enlaces && subTrab.enlaces.length > 0) { %>
               <% subTrab.enlaces.forEach(enlace => {
                    const esRutaInterna = (enlace.url || '').startsWith('/');
-                   let destinoLimpio = enlace.url;
-                   if (esRutaInterna) {
-                     destinoLimpio = `Intranet ${enlace.url}`;
-                   } else {
-                     try {
-                       const u = new URL(enlace.url);
-                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                     } catch (e) {}
-                   }
               %>
                 <a
                   href="<%= enlace.url %>"
@@ -325,9 +298,6 @@
                     <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       <%= enlace.titulo %>
                     </h3>
-                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
-                      <%= destinoLimpio %>
-                    </p>
                   </div>
                 </a>
               <% }) %>
@@ -355,15 +325,6 @@
             <% if (subTec && subTec.enlaces && subTec.enlaces.length > 0) { %>
               <% subTec.enlaces.forEach(enlace => {
                    const esRutaInterna = (enlace.url || '').startsWith('/');
-                   let destinoLimpio = enlace.url;
-                   if (esRutaInterna) {
-                     destinoLimpio = `Intranet ${enlace.url}`;
-                   } else {
-                     try {
-                       const u = new URL(enlace.url);
-                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                     } catch (e) {}
-                   }
               %>
                 <a
                   href="<%= enlace.url %>"
@@ -395,9 +356,6 @@
                     <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       <%= enlace.titulo %>
                     </h3>
-                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
-                      <%= destinoLimpio %>
-                    </p>
                   </div>
                 </a>
               <% }) %>
@@ -425,15 +383,6 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               <% sub.enlaces.forEach(enlace => {
                    const esRutaInterna = (enlace.url || '').startsWith('/');
-                   let destinoLimpio = enlace.url;
-                   if (esRutaInterna) {
-                     destinoLimpio = `Intranet ${enlace.url}`;
-                   } else {
-                     try {
-                       const u = new URL(enlace.url);
-                       destinoLimpio = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
-                     } catch (e) {}
-                   }
               %>
                 <a
                   href="<%= enlace.url %>"
@@ -465,9 +414,6 @@
                     <h3 class="font-headline-sm text-[15px] text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       <%= enlace.titulo %>
                     </h3>
-                    <p class="font-body-sm text-body-sm text-outline truncate" translate="no">
-                      <%= destinoLimpio %>
-                    </p>
                   </div>
                 </a>
               <% }) %>
