@@ -58,41 +58,28 @@
         </div>
       </section>
 
-      <!-- 2.5 Panel Informativo Tasa Oficial BCV -->
+      <!-- 2.5 Panel Compacto Tasa Oficial BCV + Conversor Bidireccional -->
       <% const bcv = typeof tasaBCV !== 'undefined' ? tasaBCV : { disponible: false, valor: null, valorFormateado: 'No disponible', fechaActualizacion: null }; %>
-      <section class="rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-xl <%= bcv.disponible ? 'bg-secondary-fixed text-on-secondary-fixed' : 'bg-surface-container-low text-outline' %> flex items-center justify-center shrink-0">
-            <span class="material-symbols-outlined text-[24px]" translate="no">currency_exchange</span>
+      <section class="rounded-xl bg-surface-container-lowest border border-outline-variant/30 shadow-sm px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg <%= bcv.disponible ? 'bg-secondary-fixed/70 text-primary' : 'bg-surface-container-low text-outline' %> flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" translate="no">currency_exchange</span>
           </div>
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="font-label-caps text-label-caps text-tertiary uppercase font-semibold">Referencia Cambiaria Oficial</span>
-              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold <%= bcv.disponible ? 'bg-secondary-fixed/60 text-on-secondary-fixed' : 'bg-surface-container text-outline' %>">
-                <span class="w-1.5 h-1.5 rounded-full <%= bcv.disponible ? 'bg-secondary' : 'bg-outline' %>"></span>
-                <%= bcv.disponible ? 'Banco Central de Venezuela' : 'Sin conexión con API' %>
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 min-w-0">
+            <span class="text-[14px] font-bold <%= bcv.disponible ? 'text-primary' : 'text-on-surface-variant' %>">
+              Tasa BCV: <%= bcv.disponible ? 'Bs. ' + bcv.valorFormateado : 'No disponible' %>
+            </span>
+            <% if (bcv.disponible && bcv.fechaActualizacion) { %>
+              <span class="text-[11px] text-outline truncate">
+                <%= bcv.fechaActualizacion %>
               </span>
-            </div>
-            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-0.5">
-              <span class="font-headline-md text-[22px] font-bold <%= bcv.disponible ? 'text-primary' : 'text-on-surface-variant' %>">
-                Tasa BCV: <%= bcv.disponible ? 'Bs. ' + bcv.valorFormateado : 'No disponible' %>
-              </span>
-              <% if (bcv.disponible && bcv.fechaActualizacion) { %>
-                <span class="font-body-sm text-body-sm text-outline">
-                  Actualizado: <%= bcv.fechaActualizacion %>
-                </span>
-              <% } %>
-            </div>
+            <% } %>
           </div>
         </div>
 
         <% if (bcv.disponible && bcv.valor) { %>
-          <!-- Conversor rápido USD -> Bs -->
-          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 bg-surface-container-low px-3.5 py-2.5 rounded-xl border border-outline-variant/25">
-            <label for="calc-usd-bcv" class="font-label-md text-label-md text-on-surface-variant font-semibold whitespace-nowrap">
-              Calcular USD:
-            </label>
-            <div class="relative w-28">
+          <div id="conversor-bcv-container" data-tasa="<%= bcv.valor %>" class="flex items-center gap-2 shrink-0">
+            <div class="relative w-28 sm:w-32">
               <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline font-bold text-xs">$</span>
               <input
                 id="calc-usd-bcv"
@@ -100,13 +87,24 @@
                 min="0"
                 step="0.01"
                 value="1"
-                data-tasa="<%= bcv.valor %>"
-                class="w-full h-9 pl-6 pr-2 rounded-lg bg-white border border-outline-variant/40 text-body-sm font-semibold text-on-surface focus:outline-none focus:border-primary"
+                aria-label="Monto en dólares"
+                class="w-full h-8 pl-6 pr-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/35 text-xs font-semibold text-on-surface focus:outline-none focus:bg-white focus:border-primary transition-colors"
               />
             </div>
-            <span class="text-outline font-bold">=</span>
-            <div id="resultado-bs-bcv" class="font-label-lg text-label-lg text-primary font-bold whitespace-nowrap">
-              Bs. <%= bcv.valorFormateado %>
+
+            <span class="material-symbols-outlined text-[16px] text-primary/70 shrink-0 select-none" translate="no">sync_alt</span>
+
+            <div class="relative w-32 sm:w-36">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-outline font-bold text-[11px]">Bs.</span>
+              <input
+                id="calc-bs-bcv"
+                type="number"
+                min="0"
+                step="0.01"
+                value="<%= Number(bcv.valor).toFixed(2) %>"
+                aria-label="Monto en bolívares"
+                class="w-full h-8 pl-8 pr-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/35 text-xs font-semibold text-primary focus:outline-none focus:bg-white focus:border-primary transition-colors"
+              />
             </div>
           </div>
         <% } %>
@@ -203,25 +201,37 @@
   <div id="sidebar-overlay" class="hidden fixed inset-0 bg-transparent z-40 pointer-events-none" onclick="toggleSidebar()"></div>
   <script src="/Sidebar.js"></script>
 
-  <!-- Buscador instantáneo y conversor BCV en cliente -->
+  <!-- Buscador instantáneo y conversor bidireccional BCV en cliente -->
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      const container = document.getElementById('conversor-bcv-container');
       const inputUsd = document.getElementById('calc-usd-bcv');
-      const salidaBs = document.getElementById('resultado-bs-bcv');
-      if (inputUsd && salidaBs) {
-        const tasa = Number(inputUsd.getAttribute('data-tasa')) || 0;
+      const inputBs = document.getElementById('calc-bs-bcv');
+
+      if (container && inputUsd && inputBs) {
+        const tasa = Number(container.getAttribute('data-tasa')) || 0;
+
         inputUsd.addEventListener('input', () => {
-          const montoUsd = parseFloat(inputUsd.value);
-          if (Number.isNaN(montoUsd) || montoUsd < 0) {
-            salidaBs.textContent = 'Bs. 0,00';
+          const val = parseFloat(inputUsd.value);
+          if (inputUsd.value === '' || Number.isNaN(val) || val < 0) {
+            inputBs.value = '';
             return;
           }
-          const totalBs = montoUsd * tasa;
-          salidaBs.textContent = 'Bs. ' + totalBs.toLocaleString('es-VE', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-          });
+          inputBs.value = (val * tasa).toFixed(2);
         });
+
+        inputBs.addEventListener('input', () => {
+          const val = parseFloat(inputBs.value);
+          if (inputBs.value === '' || Number.isNaN(val) || val < 0 || tasa <= 0) {
+            inputUsd.value = '';
+            return;
+          }
+          inputUsd.value = (val / tasa).toFixed(2);
+        });
+
+        if (tasa > 0 && parseFloat(inputUsd.value) === 1) {
+          inputBs.value = tasa.toFixed(2);
+        }
       }
 
       const inputBuscar = document.getElementById('buscador-portal');

@@ -12,63 +12,58 @@
         
         <!-- Top Welcome & Operational Telemetry Strip -->
         <div class="pt-6">
-          <div class="bg-surface-container-lowest rounded-xl p-space-md lg:p-space-lg shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-md relative overflow-hidden">
-            <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-secondary-container/10 pointer-events-none blur-2xl"></div>
-            <div class="space-y-1 relative z-10">
-              <div class="flex items-center gap-2">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-caps text-label-caps font-semibold">
-                  <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
-                  RED OPERACIONAL NACIONAL
-                </span>
-                <span class="text-tertiary font-label-md text-label-md hidden sm:inline-block">•</span>
-                <span class="font-label-md text-label-md text-tertiary" id="current-live-date">Viernes, 23 de octubre de 2026</span>
+          <div class="bg-surface-container-lowest rounded-xl p-space-md lg:p-space-lg shadow-sm border border-outline-variant/25 relative overflow-hidden">
+            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-secondary-fixed/25 pointer-events-none blur-3xl"></div>
+
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-space-md">
+              <!-- Izquierda: Saludo -->
+              <div class="space-y-1 max-w-2xl">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-caps text-label-caps font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+                    RED OPERACIONAL NACIONAL
+                  </span>
+                  <span class="text-tertiary font-label-md text-label-md hidden sm:inline-block">•</span>
+                  <span class="font-label-md text-label-md text-tertiary" id="current-live-date">Lunes, 28 de diciembre de 2026</span>
+                </div>
+                <h1 class="font-headline-lg text-headline-lg text-on-surface">
+                  Bienvenido al Portal Corporativo <span class="text-primary font-bold">HidroVen Lara</span>
+                </h1>
+                <p class="font-body-md text-body-md text-on-surface-variant">
+                  Centro neurálgico de gestión, sistemas administrativos, monitoreo hidrológico e interconexión del personal.
+                </p>
               </div>
-              <h1 class="font-headline-lg text-headline-lg text-on-surface">
-                Bienvenido al Portal Corporativo <span class="text-primary font-bold">HidroVen Lara</span>
-              </h1>
-              <p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
-                Centro neurálgico de gestión, sistemas administrativos, monitoreo hidrológico e interconexión del personal del sector agua.
-              </p>
-            </div>
-            <div class="flex flex-wrap sm:flex-nowrap items-center gap-space-sm relative z-10">
-              <div class="bg-surface-container-low px-space-md py-2.5 rounded-lg flex items-center gap-3">
-                <div class="w-9 h-9 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
-                  <span class="material-symbols-outlined notranslate text-[20px]" translate="no">water_drop</span>
+
+              <!-- Derecha: Sede + Tasa BCV compacta (sin fecha ni hora) -->
+              <% const bcvHero = typeof tasaBCV !== 'undefined' ? tasaBCV : { disponible: false, valorFormateado: 'No disponible', fechaActualizacion: null }; %>
+              <div class="flex flex-col sm:flex-row lg:items-center gap-2.5 shrink-0">
+                <div class="hidden sm:flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low/70 border border-outline-variant/20 text-on-surface-variant">
+                  <span class="material-symbols-outlined text-[17px] text-primary" translate="no">location_on</span>
+                  <span class="text-[12px] font-semibold text-on-surface">Estado Lara</span>
                 </div>
-                <div>
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-headline-sm text-headline-sm text-on-surface leading-tight font-bold">99.8%</span>
-                    <span class="w-2 h-2 rounded-full bg-secondary"></span>
+
+                <a href="/bancos"
+                   class="group px-3.5 py-2.5 rounded-xl border flex items-center gap-2.5 transition-colors <%= bcvHero.disponible ? 'bg-secondary-fixed/40 border-secondary/30 hover:bg-secondary-fixed/55' : 'bg-surface-container-low border-outline-variant/30' %>">
+                  <span class="material-symbols-outlined text-[19px] text-primary" translate="no">currency_exchange</span>
+                  <div class="leading-tight">
+                    <div class="flex items-center gap-1 text-[10px] font-semibold text-tertiary uppercase tracking-wider">
+                      <span>Tasa BCV</span>
+                      <span class="material-symbols-outlined text-[12px] text-primary/70 group-hover:translate-x-0.5 transition-transform" translate="no">north_east</span>
+                    </div>
+                    <div class="text-[15px] font-bold text-primary">
+                      <%= bcvHero.disponible ? 'Bs. ' + bcvHero.valorFormateado : 'No disponible' %>
+                    </div>
                   </div>
-                  <span class="font-label-caps text-label-caps text-tertiary">Disponibilidad de Red</span>
-                </div>
+                </a>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Hero Facility Showcase & Operational News Ticker -->
+        <!-- Hero Facility Showcase -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
-          <!-- Carrusel de Fotos Dinámico -->
           <div class="lg:col-span-12">
             <%- include('partials/carrusel-inicio', { slides: typeof slides !== 'undefined' ? slides : [] }) %>
-          </div>
-
-          <!-- Live Broadcast / Operational Ticker & Priority Notices -->
-          <div class="flex flex-col gap-space-md lg:col-span-12">
-            <!-- Zimbra Direct Fast Track Card -->
-            <a class="bg-primary-container text-on-primary-container rounded-xl p-space-md shadow-sm hover:shadow-md transition-all flex items-center justify-between group" href="https://correo.hidroven.gob.ve" rel="noopener" target="_blank">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-lg bg-surface-container-lowest text-primary flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
-                  <span class="material-symbols-outlined notranslate text-[24px]" translate="no">forward_to_inbox</span>
-                </div>
-                <div>
-                  <div class="font-headline-sm text-headline-sm text-on-primary font-bold">Buzón Zimbra</div>
-                  <div class="font-body-sm text-body-sm text-on-primary/80">Acceso oficial a mensajería corporativa</div>
-                </div>
-              </div>
-              <span class="material-symbols-outlined notranslate text-on-primary group-hover:translate-x-1 transition-transform" translate="no">arrow_forward</span>
-            </a>
           </div>
         </div>
 
@@ -368,10 +363,10 @@
       (function() {
         try {
           const dateElem = document.getElementById('current-live-date');
+          const now = new Date();
           if (dateElem) {
-            const today = new Date();
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const formatted = today.toLocaleDateString('es-VE', options);
+            const formatted = now.toLocaleDateString('es-VE', options);
             dateElem.textContent = formatted.charAt(0).toUpperCase() + formatted.slice(1);
           }
         } catch (e) {
